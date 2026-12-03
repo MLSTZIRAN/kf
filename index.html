@@ -1060,11 +1060,6 @@ a.lk{color:var(--p)}
 .cv-ext:hover{background:var(--pc)}
 .cv-ext svg.ic{width:12px;height:12px;display:block}
 .cv-card.has-ext .cv-title{padding-right:96px}
-/* 热门流的非 MOMENT 负载卡片：靠色块区分，不描边、不加投影 */
-.hot-ic{padding:12px 14px}
-.hot-ic .desc{margin-top:6px;font-size:12px;line-height:1.6;color:var(--ov)}
-.hot-tag{margin-left:8px;padding:2px 8px;border:0;border-radius:999px;
- background:var(--tc);color:var(--on-tc);font-size:9.5px;font-weight:800}
 .cv-open-btn,.conv-open-btn{position:relative;overflow:hidden;isolation:isolate;
  display:inline-flex;align-items:center;gap:6px;flex:none;
  border:0;border-radius:999px;background:var(--pc);color:var(--on-pc);
@@ -1097,12 +1092,66 @@ a.lk{color:var(--p)}
 .cv-tabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;
  scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .cv-tabs::-webkit-scrollbar{display:none}
-/* 自动加载更多：触底时在按钮上方显示「加载中…」，重绘后自然消失 */
-.am-loading{display:flex;align-items:center;justify-content:center;gap:8px;
- padding:8px 0 10px;font-size:11px;font-weight:700;color:var(--ov)}
-.am-loading i{width:12px;height:12px;border-radius:50%;border:2px solid var(--sc3);
- border-top-color:var(--p);display:block;animation:amSpin .8s linear infinite}
+/* ---------- 资料页内「搜索这个人的动态」 ----------
+   沿用 M3 的 sink 凹陷容器：无边框、无描边，靠底色分层。
+   ★★ 聚焦 UI 真因：全局 `input:focus{background:var(--sf);
+      box-shadow:0 0 0 2px var(--p)}` 会命中胶囊里的 input —— 它是直角矩形，
+      于是在圆角胶囊中间冒出一圈绿色方框，底色还整块变亮，非常割裂。
+      现在显式用更高权重清掉 input 的 box-shadow / background / outline，
+      聚焦反馈只保留「放大镜染主色 + 主色光标 + 按钮轻底」，不画任何线。 */
+.usearch{display:flex;align-items:center;gap:8px;margin:10px 0 4px;
+ padding:0 6px 0 14px;min-height:40px;background:var(--sink);
+ border:0;border-radius:999px;overflow:hidden;
+ -webkit-tap-highlight-color:transparent}
+.usearch>span[data-ic]{flex:none;display:inline-flex;color:var(--ov);
+ transition:color .18s}
+.usearch:focus-within>span[data-ic]{color:var(--p)}
+.usearch svg.ic{width:16px;height:16px}
+.usearch input{flex:1;min-width:0;height:38px;background:transparent;border:0;
+ outline:none;border-radius:999px;caret-color:var(--p);
+ color:var(--on);font-size:13px;font-family:inherit;-webkit-appearance:none;
+ -webkit-tap-highlight-color:transparent}
+/* 抵御全局 input:focus 与深色覆盖规则，聚焦时胶囊内依旧完全无描边 */
+.usearch input:focus,.usearch input:focus-visible{
+ background:transparent!important;border:0!important;
+ box-shadow:none!important;outline:0!important;-webkit-box-shadow:none!important}
+.usearch input::placeholder{color:var(--ov)}
+.usearch input::-webkit-search-cancel-button{-webkit-appearance:none}
+/* 胶囊内按钮聚焦也不画圈，只给一层很轻的底 */
+.usearch button:focus,.usearch button:focus-visible{
+ outline:0!important;box-shadow:none!important}
+.usearch button:focus-visible{background:var(--sc3)}
+.usearch-x{flex:none;display:inline-flex;align-items:center;justify-content:center;
+ border:0;border-radius:50%;padding:6px;background:transparent;color:var(--ov);cursor:pointer}
+.usearch-x[hidden]{display:none}
+.usearch-x:hover{background:var(--sc3)}
+.usearch-x svg.ic{width:14px;height:14px}
+.usearch-go{flex:none;padding:7px 15px;font-size:12px}
+.usearch-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+ padding:8px 2px 10px;font-size:11px;color:var(--ov)}
+.usearch-meta b{color:var(--p);font-weight:700}
+.usearch-meta .btn-x{padding:5px 10px;font-size:11px;margin-left:auto}
+.usearch-tip{font-size:10.5px;color:var(--ov);padding:2px 2px 10px;line-height:1.55}
+/* ---------- 自动加载更多：加载态完全收进按钮本身 ----------
+   ★★ 旧版在按钮的 flex 容器里 insertBefore 一个独立 .am-loading div，
+      于是它成了并排 flex item —— 按钮左边多出一坨「◎ 加载中…」，
+      按钮自己又写一遍「加载中…」，重复、挤、还把胶囊推歪。
+   现在不再插入任何兄弟节点：按钮挂 data-am-loading，用 ::before 画转圈，
+   文字留在按钮里，spinner 与文字靠 gap 居中排布，宽度不跳、布局不动。
+   统一 inline-flex 也覆盖 .msg-more 这类原本不是 flex 的按钮。 */
+button[data-am-loading]{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ opacity:.88;cursor:default;pointer-events:none;
+ -webkit-tap-highlight-color:transparent}
+button[data-am-loading]::before{
+ content:"";flex:none;display:block;width:13px;height:13px;
+ border-radius:50%;border:2px solid currentColor;
+ border-top-color:transparent;opacity:.7;
+ animation:amSpin .8s linear infinite}
 @keyframes amSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+ button[data-am-loading]::before{animation:none;border-top-color:currentColor;opacity:.5}
+}
 .cv-tab{flex:none;border:0;border-radius:999px;background:var(--sc3);color:var(--ov);
  padding:6px 11px;font-size:10px;font-weight:800;font-family:inherit;
  white-space:nowrap;cursor:pointer;transition:background .2s,transform .16s}
@@ -2114,6 +2163,12 @@ html[data-palette="mono"] .chat-md .mc-tab.on{color:var(--on-pc)}
 html[data-palette="mono"] *,
 html[data-palette="mono"] *::before,
 html[data-palette="mono"] *::after{border-color:transparent!important}
+/* ★ ★ 上面这条通配规则连「自动加载」按钮里的转圈也一起染透明了 ——
+   黑白配色下 spinner 直接消失。这里用更高权重单独还原：转圈是功能性
+   状态指示，不是装饰分隔线，不能跟着一起收掉。 */
+html[data-palette="mono"] button[data-am-loading]::before{
+ border-color:currentColor!important;
+ border-top-color:transparent!important}
 html[data-palette="mono"] .poll-modal .poll-hint,
 html[data-palette="mono"] .chat-md .md-quote,
 html[data-palette="mono"] .chat-att-note,
@@ -2287,7 +2342,7 @@ return{svg}})();
   </nav><button class="icon sr-open" id="btnSearch" title="搜索" aria-label="搜索"><span data-ic="search"></span></button></div></div>
 
   <main class="list" id="momentBody"><div class="empty">登录成功后点右上角刷新<br>加载社区互动消息</div></main>
-  <main class="list hidden" id="discoverBody" aria-hidden="true"><div class="empty">切到「发现」后加载热门动态</div></main>
+  <main class="list hidden" id="discoverBody" aria-hidden="true"><div class="empty">登录后自动加载热门</div></main>
   <main class="list hidden" id="convBody" aria-hidden="true"><div class="empty">切到「对话」后加载与 Kimi 的对话</div></main>
 </div>
 
@@ -2381,6 +2436,13 @@ return{svg}})();
       <button class="pf-tab" type="button" data-ptab="favorite" aria-selected="false">收藏 <b id="pfCntFavorite">…</b></button>
       <button class="pf-tab" type="button" data-ptab="recent" aria-selected="false">最近浏览 <b id="pfCntRecent">0</b></button>
     </div>
+    <!-- 个人资料页 / 他人资料页：搜索这个人发布的动态（当前板块内全文匹配） -->
+    <div class="usearch" id="pfSearchWrap">
+      <span data-ic="search"></span>
+      <input id="pfSearchInput" type="search" placeholder="搜索动态…" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="搜索此人的动态">
+      <button class="usearch-x" id="pfSearchClear" type="button" hidden aria-label="清空搜索"><span data-ic="close"></span></button>
+      <button class="btn-t usearch-go" id="pfSearchGo" type="button">搜索</button>
+    </div>
     <div class="list" id="profileList"></div>
   </div>
 </div>
@@ -2450,6 +2512,12 @@ return{svg}})();
     </header>
     <div class="uf-scroll" id="ufScroll">
       <div class="uf-hero" id="ufHero"></div>
+      <div class="usearch" id="ufSearchWrap">
+        <span data-ic="search"></span>
+        <input id="ufSearchInput" type="search" placeholder="搜索 TA 的动态…" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="搜索 TA 的动态">
+        <button class="usearch-x" id="ufSearchClear" type="button" hidden aria-label="清空搜索"><span data-ic="close"></span></button>
+        <button class="btn-t usearch-go" id="ufSearchGo" type="button">搜索</button>
+      </div>
       <div class="list" id="ufList"></div>
     </div>
   </div>
@@ -2833,7 +2901,7 @@ return{svg}})();
       <div class="set-row" style="margin-top:14px">
         <div class="set-row-t">
           <div class="set-row-ttl">自动加载更多</div>
-          <div class="set-row-sub">列表滑到底部时自动显示「加载中…」并加载下一页，不用手动点按钮。消息、对话、发现、TA 的动态、关注/粉丝列表、评论都适用；连续两次没拿到新内容会停下，点一下底部按钮即可重试。切换即时生效。</div>
+          <div class="set-row-sub">列表滑到底部时按钮内显示转圈和「加载中…」并加载下一页，不用手动点按钮。消息、对话、发现、个人主页、TA 的动态、关注/粉丝、话题页、搜索结果、评论区都适用；资料页内的动态搜索会自动持续查找、检索到该人动态总数即停止，点一下底部按钮也可手动续查。切换即时生效。</div>
         </div>
         <button class="md3-sw" id="autoMoreSw" type="button" role="switch"
           aria-checked="true" aria-label="自动加载更多" title="自动加载更多">
@@ -2864,7 +2932,8 @@ const ICONS={
  logout:P('<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/>'),
  external:P('<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
  leaf:P('<path d="M12 21c0-6 3-10 9-11 0 7-4 11-9 11z"/><path d="M12 21c0-5-2-8-7-9 0 6 3 9 7 9z"/><path d="M12 21v-6"/>'),
- flame:P('<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-9-1 2-2 3-3 3 0-3-1-5-3-7 0 4-4 6-4 13a7 7 0 0 0 7 7z"/><path d="M12 22a3 3 0 0 0 3-3c0-2-2-3-2-5-1 1-1.5 2-2 2 0-1-.5-2-1.5-3 0 2-2 3-2 6a3 3 0 0 0 4.5 3z"/>'),
+ /* 热门入口兜底图标（v1.4.26） */
+ flame:P('<path d="M12 3.4c.9 2.7 2.1 4.3 3.6 6.1 1.4 1.7 2.4 3.2 2.4 5.3a6 6 0 0 1-12 0c0-1.7.8-3.1 1.8-4.4.2 1.4.9 2.3 1.9 2.7-.3-3.6 1.1-6.6 2.3-9.7z"/><path d="M11.2 15.6c-.7.5-1.2 1.3-1.2 2.2a2 2 0 0 0 4 0c0-1-.6-1.8-1.4-2.3-.2 1-.7 1.5-1.4 1.7v-1.6z"/>'),
  edit:P('<path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
  close:P('<path d="M6 6l12 12M18 6L6 18"/>'),
  plus:P('<path d="M12 5v14M5 12h14"/>'),
@@ -2978,9 +3047,11 @@ voteCmt:B+"/moment.v1.CommentService/VoteComment",voteMoment:B+"/moment.v1.Momen
 listCmt:B+"/moment.v1.CommentService/ListComments",
 /* 推荐流里没带 htmlFile 时，按 content.chatShareId 补拉卡片（文档 L14874、L24298） */
 shareCard:B+"/moment.v1.MomentService/GetChatShareCard",
-/* 发现页推荐流：文档 L14090，FEED_CATEGORY_RECOMMEND 是社区默认推荐首页。
-   不自作主张做热度重排，沿用服务端推荐序 + 前端「换一批」逻辑。 */
+/* 发现页三条流共用 ListFeeds，默认聚焦 HOT（服务端官方「热门」账号 USER_PUBLISH）；
+   RECOMMEND 只是「推荐」入口的洗牌换一批，FOLLOW 是关注流。 */
 feeds:B+"/moment.v1.FeedService/ListFeeds",
+/* 官方「热门」账号定位：零业务参数 → {items|list:[{userId,name,bio,avatarUrl}]} */
+followUnread:B+"/moment.v1.FeedService/ListFollowUnread",
 /* 用户主页：资料 / 关注取关 / 他发的动态（文档 L16120、L14399、L24509） */
 follow:B+"/moment.v1.FollowService/ModifyFollow",
 /* 关注 / 粉丝列表：文档 L14271，{userId,followType,pageSize,pageToken} → {nextPageToken,userInfos[]} */
@@ -3018,6 +3089,12 @@ let view=0;                                      /* 0=消息 1=推荐(发现) 2=
 /* 顶栏状态胶囊的两类计数分开存，切页时按当前视图显示，互不覆盖 */
 let lastMsg=null,lastFeed=null;
 function refreshStatus(){if(!rf)return;                 /* 未登录时保留文字状态 */
+ /* ★ 热门账号读取中 / 读取失败：状态胶囊跟 HOT.loading、HOT.err 联动，
+    不再用 disc.loading；这样 refreshHot 的 finally 重算状态也不会把错误文案冲掉。 */
+ try{if(disc.cat==="HOT"&&HOT.loading){
+  $("status").textContent="正在读取服务端「热门」…";return}
+  if(disc.cat==="HOT"&&HOT.err){
+   $("status").textContent="热门加载失败，点刷新重试";return}}catch(_){}
  /* 关注页顶部显示的是「服务端关注人数」，不是本页拉到了多少条动态/多少人 */
  $("status").textContent=view===0?`${lastMsg==null?0:lastMsg} 条`
   :view===2?`${(()=>{try{return CONV.rows.length}catch(_){return 0}})()} 段对话`
@@ -3037,7 +3114,7 @@ function sync(){const l=accList(),a=l.find(x=>x.id===activeId);if(!a)return;a.re
 function putAccount(rt,name){rf=rt;const l=accList();let a=l.find(x=>x.refreshToken===rt);if(!a){a={id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name||("账户 "+(l.length+1)),addedAt:Date.now()};l.push(a)}if(name)a.name=name;a.refreshToken=rt;activeId=a.id;accSave(l);sync();return a}
 function switchAccount(id){const a=accList().find(x=>x.id===id);if(!a)return;
 if(id===activeId&&rf){$("status").textContent="当前已是「"+a.name+"」";return}
-sync();activeId=id;rf=a.refreshToken||"";at=a.accessToken||"";aexp=Number(a.accessExp)||0;did=a.deviceId||"";sid=a.sessionId||"";rpromise=null;resetCounts();discReset(true);origReset();msgFollowReset();previewReset();resetProfile();closeConvDetail();closeCvOpen();convReset();
+sync();activeId=id;rf=a.refreshToken||"";at=a.accessToken||"";aexp=Number(a.accessExp)||0;did=a.deviceId||"";sid=a.sessionId||"";rpromise=null;resetCounts();discReset();origReset();msgFollowReset();previewReset();resetProfile();closeConvDetail();closeCvOpen();convReset();
  try{mentionReset()}catch(_){}resetUserFeed();resetDetail();FEED_BY.clear();meReset(id);   /* 按账户隔离 */
 $("acctName").textContent=a.name;$("status").textContent="已切到「"+a.name+"」";save();onLogin("已切到「"+a.name+"」")}
 function delAccount(id){const was=id===activeId;try{localStorage.removeItem(RKEY+"_"+id)}catch{}
@@ -3061,7 +3138,7 @@ function head(){return{"Content-Type":"application/json",Accept:"application/jso
    recEventLog，冒充一个「从没有过行为数据的新设备」只会让服务端走
    冷启动个性化推荐兜底 —— 那正是「推荐流的算法」，不再是社区热门。
    热门请求一律用标准 head()，不注入、不覆盖任何设备/会话标识；
-   「不同账户一致」改由前端共享快照 + 切账户不重拉来保证。 */
+   热门账号由 ListFollowUnread 定位，按账户隔离、一律走标准 head()。 */
 async function req(url,body,useToken){const h=head();if(/RefreshToken|Logout$/.test(url))h["connect-protocol-version"]="1";if(useToken)h.Authorization="Bearer "+await ensure();
 const r=await fetch(url,{method:"POST",headers:h,body:JSON.stringify(body||{})});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}
 if(!r.ok){const raw=j?.details?.[0]?.debug?.localizedMessage?.message||j?.message||j?.code||`HTTP ${r.status} ${t.slice(0,120)}`;const e=new Error(friendly(raw));e.status=r.status;e.body=j??t.slice(0,600);e.rawText=t.slice(0,600);throw e}return j??{raw:t}}
@@ -4458,9 +4535,7 @@ function feedMissing(f){let n;try{n=feedInfo(f)}catch(_){return[]}
  if(statVal(st,"f")==null)miss.push("收藏数");
  return miss}
 function fixQueue(f){
- /* ★ 热门流按文档原样呈现：不排队 GetFeed 补拉、不原地重绘，
-    否则「缺字段自动刷新」会改动服务端给的推荐序与卡片内容。 */
- if(window.__hotRendering)return;
+ /* 热门账号动态同样按通用规则补拉缺字段，不再有独立渲染拦截 */
  if(FIX.acc!==fixAcc())fixReset();
  let mid="";try{mid=feedInfo(f).id}catch(_){}
  if(!mid)return;
@@ -4736,7 +4811,7 @@ function sinceEl(prev,fresh){const e=document.createElement("div");e.className="
 function errbox(t){const d=document.createElement("div");d.className="errbox";d.textContent=String(t).split("\n").map(friendly).join("\n");return d}
 /* 统一水位：按「上次刷新时见到的最新时间」推进，列表里插一条分割线 */
 function water(tab,rows){const prev=wm(tab);let max=prev;for(const r of rows)if(r.ts>max)max=r.ts;const fresh=prev?rows.filter(r=>r.ts>prev).length:0;return{prev,max,fresh}}
-/* ================= 发现页：推荐流 =================
+/* ================= 发现页：三种流（默认 HOT / 推荐 / 关注） =================
    moment.v1.FeedService/ListFeeds + category=FEED_CATEGORY_RECOMMEND（文档 L111-127、L14090）
    文档字段：Feed{feedType,feedId,moment,interestCard,recEventLog}
             Moment{id,content,stat,createTime,publishTime,author,interactionStatus,coverImage,hashtags,...}
@@ -5608,20 +5683,22 @@ function bindPreview(cardEl,f){const cover=cardEl.querySelector(".feed-cover");
  if(img)img.onerror=()=>{const ph=document.createElement("div");ph.className="fc-ph";
   ph.innerHTML=IC("frame")+"<span>HTML 预览</span>";
   if(img.parentNode)img.parentNode.replaceChild(ph,img);};}
-/* 推荐 / 关注两套流各自独立缓存，切换不互相清空、切账户整体清掉 */
-/* ★ 热门是账户共用的快照：缓存 key 与 disc.acc 都不带 activeId，
-   所有账户共用同一份列表、同一段 pageToken 进度。
-   注意「共用」只发生在前端缓存层，请求头/请求体完全按文档，不做任何加工。 */
-const HOT_PUBLIC="__hot_public__";
+/* 推荐 / 关注 / 热门三套流各自独立缓存，切换不互相清空、切账户整体清掉。
+   热门按账户隔离：discCacheKey 直接用 activeId，不再有公共快照。 */
 const DISC_CACHE=new Map();
+/* ================= 发现页「热门」= 服务端官方「热门」账号的动态 =================
+   ListFollowUnread 里 name==="热门" 的 user → 取 userId → FEED_CATEGORY_USER_PUBLISH。
+   ★ 绝不硬编码 userId，绝不退回 FEED_CATEGORY_RECOMMEND 推荐流。 */
+const HOT_NAME="热门",HOT_CAT="FEED_CATEGORY_USER_PUBLISH",HOT_TTL=3*6e4;
+const HOT={acc:"",at:0,loading:false,err:"",userId:"",name:"",bio:"",avatar:""};
 function newFeedSess(){let r="";try{const a=new Uint8Array(6);crypto.getRandomValues(a);
  r=Array.from(a,x=>x.toString(16).padStart(2,"0")).join("")}catch(_){}
  /* 时间戳 + 随机数：即使极短时间内连点两次刷新也一定是新会话 */
  return Date.now().toString(36)+r+Math.random().toString(36).slice(2,7)}
 const disc={feeds:[],next:"",last:false,loading:false,loaded:false,acc:"",err:"",
- /* ★ 文档：FEED_CATEGORY_RECOMMEND 就是社区默认推荐首页（热门）。
-    发现页默认走热门，首次进入直接打「最小请求体」；否则会先跑一次
-    带 sessionId + 随机 pageSize + 洗池的推荐流，热门之前多一次非文档口径请求。 */
+ /* ★ 发现页默认聚焦「热门」账号动态（disc.cat 初始值，页面加载即生效）：
+    由 ListFollowUnread 定位官方账号后按 FEED_CATEGORY_USER_PUBLISH 取数，
+    不发送 sessionId、不做洗牌；「推荐」只是可切换的第二个入口。 */
  cat:"HOT",session:newFeedSess(),pool:new Map(),pageSize:FEED_PAGE};
 function feedKey(f){return String(f?.feedId||f?.moment?.id||f?.id||"")}
 /* ---------- 换一批：前端真随机抽样 ----------
@@ -5787,7 +5864,9 @@ function discPoolAdd(arr){for(const f of arr){const k=feedKey(f);if(k&&!disc.poo
  try{fuCollect(arr)}catch(_){}}
 function discPoolRest(){const shown=new Set(disc.feeds.map(feedKey));
  let n=0;for(const k of disc.pool.keys())if(!shown.has(k))n++;return n}
-function feedCat(){return disc.cat==="FOLLOW"?"FEED_CATEGORY_FOLLOW":"FEED_CATEGORY_RECOMMEND"}
+/* ★ 当前流的 category：HOT → USER_PUBLISH，FOLLOW → FOLLOW，其余才是 RECOMMEND。
+   旧版把 HOT 也算进 RECOMMEND，任何「不带 category 的 loadFeeds」都会误发推荐流。 */
+function feedCat(){return disc.cat==="HOT"?HOT_CAT:(disc.cat==="FOLLOW"?"FEED_CATEGORY_FOLLOW":"FEED_CATEGORY_RECOMMEND")}
 function catLabel(){return disc.cat==="FOLLOW"?"关注流":(disc.cat==="HOT"?"热门":"推荐流")}
 /* ---------- 关注流顶部：我关注的人 ----------
    ListFollows(FOLLOW_TYPE_FOLLOWINGS) 拿头像与昵称；横向一条，头像在上名字在下。
@@ -5928,9 +6007,9 @@ function followStripHtml(){
   (fstrip.blocked?" · 服务端未返回更多分页，点末尾「加载更多」再试":
    " · 会自动继续加载")+`</div>`:"";
  /* 三个固定入口永远排在所有关注者头像之前：
-    热门（服务端推荐序，文档口径）/ 推荐（换一批洗牌）/ 所有关注。
+    热门（服务端官方「热门」账号动态）/ 推荐（换一批洗牌）/ 所有关注。
     点具体头像仍进 TA 的动态页（data-uf）。当前流用 .on 高亮。 */
- const hot=`<button class="fs-item fs-entry${disc.cat==="HOT"?" on":""}" type="button" data-cat="HOT" aria-label="热门动态">`+
+ const hot=`<button class="fs-item fs-entry${disc.cat==="HOT"?" on":""}" type="button" data-cat="HOT" aria-label="热门账号动态">`+
   `<span class="fs-av fs-av-entry">${IC("flame")}</span><span class="fs-name">热门</span></button>`;
  const rec=`<button class="fs-item fs-entry${disc.cat==="RECOMMEND"?" on":""}" type="button" data-cat="RECOMMEND" aria-label="推荐流">`+
   `<span class="fs-av fs-av-entry">${IC("compass")}</span><span class="fs-name">推荐</span></button>`;
@@ -5951,7 +6030,9 @@ function followStripHtml(){
    否则一轮刷新就把整条头像条（含所有 GIF 头像）销毁重建、全部重新下载。 */
 function paintFollowStrip(){const h=$("fsHost");if(!h)return;
  const html=followStripHtml();if(h._lastHtml===html)return;
- h._lastHtml=html;h.innerHTML=html}
+ h._lastHtml=html;h.innerHTML=html;
+ /* ★ 默认聚焦热门：头像条重建 / 切回热门时把横向滚动归零，热门入口永远首位可见 */
+ try{if(disc.cat==="HOT")h.scrollLeft=0}catch(_){}}
 /* ================= 发现页头像条：拉「全部」关注的人 =================
    ★ 复现结论（真实服务端）：ListFollows 会忽略 pageSize、固定每页 20 条，
      既不给 nextPageToken 也不给 isLastPage。上一版兜底写的是
@@ -6066,8 +6147,7 @@ async function ensureFollowStrip(force){
   followStripSchedule();followStripRetry()}
  finally{fstrip.loading=false}
  loadFollowStat(force)}
-function discCacheKey(cat){return (cat==="HOT"?HOT_PUBLIC:String(activeId||"default"))+"|"+cat}
-function discAccKey(){return disc&&disc.cat==="HOT"?HOT_PUBLIC:String(activeId||"default")}
+function discCacheKey(cat){return String(activeId||"default")+"|"+cat}
 function discSave(){DISC_CACHE.set(discCacheKey(disc.cat),
  {feeds:disc.feeds,next:disc.next,last:disc.last,loaded:disc.loaded,session:disc.session,
   pool:disc.pool,pageSize:disc.pageSize})}
@@ -6076,40 +6156,23 @@ function discSwitch(cat){if(disc.cat===cat)return;
  Object.assign(disc,{cat,feeds:c.feeds||[],next:c.next||"",last:!!c.last,
   loaded:!!c.loaded,session:c.session||newFeedSess(),err:"",
   pool:(c.pool instanceof Map)?c.pool:new Map(),pageSize:c.pageSize||FEED_PAGE});
- /* ★ ★ 必须同步 acc：热门是公共快照（__hot_public__），推荐流是账户快照。
-    旧版这里没设，切回热门时 acc 还带着上一个流的 a1 → setView 判账户不匹配
-    → 每次都 refreshFeeds() 重拉第一页，翻到第 N 页的进度全丢，像「换一批」。 */
- disc.acc=discAccKey();
- lastFeed=disc.feeds.length}
-function discReset(keepHot){
- /* ★ 切账户时保留「公共热门」快照：不重拉、不清空、翻页进度共享。
-    推荐流 / 关注流仍按账户清空（它们本来就依赖我的关注关系）。 */
- let hotSnap=null;
- if(keepHot){
-  hotSnap=DISC_CACHE.get(HOT_PUBLIC+"|HOT")||null;
-  /* 当前会话里的 HOT 列表若比缓存更全（刚翻过页 / 刚刷新），优先用它，
-     避免共享缓存滞后导致切账户后列表回退。 */
-  if(disc&&disc.cat==="HOT"&&disc.loaded&&
-   (!hotSnap||disc.feeds.length>=(hotSnap.feeds||[]).length))
-   hotSnap={feeds:disc.feeds,next:disc.next,last:disc.last,loaded:true,
-    session:disc.session,pool:disc.pool,pageSize:disc.pageSize};
- }
+ disc.acc=activeId;
+ lastFeed=disc.feeds.length;
+ /* ★ 热门账号 TTL / 换账户失效：不再复用旧账号的动态快照，
+    重新走 ListFollowUnread 定位后再拉。 */
+ if(cat==="HOT"&&(!HOT.userId||HOT.acc!==activeId||Date.now()-HOT.at>HOT_TTL)){
+  disc.loaded=false;disc.feeds=[];lastFeed=0}}
+function discReset(){
+ /* 按账户整体清掉：推荐 / 关注 / 热门都不共享快照，也不再保留热门分支 */
  DISC_CACHE.clear();
- if(hotSnap)DISC_CACHE.set(HOT_PUBLIC+"|HOT",hotSnap);
- let vc="HOT";try{if(disc&&(disc.cat==="FOLLOW"||disc.cat==="RECOMMEND"))vc=disc.cat}catch(_){}
- disc.cat=vc;
- if(vc==="HOT"&&hotSnap){
-  Object.assign(disc,{feeds:hotSnap.feeds||[],next:hotSnap.next||"",last:!!hotSnap.last,
-   loaded:!!hotSnap.loaded,acc:HOT_PUBLIC,err:"",session:hotSnap.session||newFeedSess(),
-   pool:(hotSnap.pool instanceof Map)?hotSnap.pool:new Map(),
-   pageSize:hotSnap.pageSize||FEED_PAGE});
-  lastFeed=disc.feeds.length;
- }else{
-  disc.feeds=[];disc.next="";disc.last=false;
-  disc.loaded=false;disc.acc=discAccKey();disc.err="";disc.session=newFeedSess();
-  disc.pool=new Map();disc.pageSize=FEED_PAGE;
-  lastFeed=null;
- }
+ /* ★ 发现页默认聚焦热门：切账户 / 退出登录一律回到 HOT，不沿用上次的推荐 / 关注流 */
+ disc.cat="HOT";
+ disc.feeds=[];disc.next="";disc.last=false;
+ disc.loaded=false;disc.acc=activeId;disc.err="";disc.session=newFeedSess();
+ disc.pool=new Map();disc.pageSize=FEED_PAGE;
+ lastFeed=null;
+ /* ★ 切账户 / 退出登录清空 HOT 全字段，下个账户重新定位官方「热门」账号 */
+ Object.assign(HOT,{acc:"",at:0,loading:false,err:"",userId:"",name:"",bio:"",avatar:""});
  try{fstrip.rows=[];fstrip.loaded=false;fstrip.acc="";fstrip.err="";
   fstrip.total=null;fstrip.count=0;fstrip.cursor="";fstrip.pages=0;
   fstrip.truncated=false;fstrip.fillN=0;clearTimeout(fstrip.fillT);
@@ -6118,137 +6181,150 @@ function discReset(keepHot){
  try{srReset()}catch(_){}
  try{pubReset();pubShowFab()}catch(_){}
  try{invalidateProfileCounts()}catch(_){}
- /* ★ 切账户保留了公共热门快照时，立刻用这份快照重绘，
-    否则 switchAccount 不会走 setView，发现页会变成空白占位。
-    注意：只渲染、不发 ListFeeds 请求，内容仍是同一份公共流。 */
- if(vc==="HOT"&&hotSnap){
-  try{hotRender($("discoverBody"))}catch(_){
-   $("discoverBody").innerHTML='<div class="empty">点顶部「热门 / 推荐 / 所有关注」加载动态</div>'}
-  /* 头像条是「我关注的人」，本来就该按账户不同；切账户后按新账户重拉，
-     公共热门重绘时它才不会停在空条。 */
-  try{ensureFollowStrip()}catch(_){}
- }else{
-  $("discoverBody").innerHTML='<div class="empty">点顶部「热门 / 推荐 / 所有关注」加载动态</div>'}
-}
+ $("discoverBody").innerHTML='<div class="empty">点顶部「热门 / 推荐 / 所有关注」加载动态</div>'}
 /* sessionId 是 ListFeeds 请求字段（文档 L14090）；翻页时复用同一个 sessionId。
    pageSize 每轮随机微扰，让服务端返回的切片也不固定；同一轮所有请求用同一个值。 */
 async function loadFeeds(token,category,userId,sess,size,hashtagId){
  const body={category:category||feedCat(),pageSize:size||FEED_PAGE};
  if(userId)body.userId=String(userId);
  if(hashtagId)body.hashtagId=String(hashtagId);
- if(token)body.pageToken=token;
+ /* id: 前缀是我们自己的「最后一条 id 兜底游标」，发给服务端前剥掉 */
+ if(token)body.pageToken=String(token).replace(/^id:/,"");
  if(sess)body.sessionId=String(sess);
  const r=await api(U.feeds,body);
  return{feeds:Array.isArray(r?.feeds)?r.feeds:[],next:String(r?.nextPageToken||""),last:!!r?.isLastPage}}
-/* ================= 发现页「热门」流 —— 严格按文档正文 =================
-   POST /apiv2/moment.v1.FeedService/ListFeeds，Content-Type 必须 application/json
-   （head() 已是；只有 RefreshToken/Logout 才带 connect-protocol-version，此处不带，
-    application/connect+json 会被网关 415）。
-   最小请求体 {"category":"FEED_CATEGORY_RECOMMEND","pageSize":20}；
-   翻页加 pageToken（取上次 nextPageToken）；isLastPage 才是分页终止判断，
-   ★ 不靠数组长度。Feed{feedType,feedId,moment,interestCard,recEventLog}：
-   按 feedType 判别负载，主体是 FEED_TYPE_MOMENT；recEventLog 是推荐算法
-   曝光归因日志，客户端只原样保留/回传，★ 绝不在前端对 feeds 重排序
-   （洗牌会破坏服务端推荐序）。GetFeed{feedType:"FEED_TYPE_MOMENT",feedId}
-   已在 dtRefreshFeed / fixFetch 按这个口径走。 */
-/* ★ 曝光日志跟随共用快照，切账户不清空、不按账户隔离 */
-const HOT_LOG={rows:[]};
-/* ★ 文档：Feed 是联合类型，靠 feedType 判别负载，主体是 MOMENT，
-   但 INTEREST_CARD / CHAT / NOTIFICATION / TASK 也是流的一部分。
-   旧版 filter(hotFeedOk) 把兴趣卡片等非 MOMENT 整条丢掉，等于擅自改了
-   服务端返回的流 —— 这正是「热门没用我这个方法」。现在全部保留，逐个判别渲染。 */
-function hotFeedType(f){return String(f?.feedType||"FEED_TYPE_UNSPECIFIED").toUpperCase()}
-function hotIsMoment(f){const ft=hotFeedType(f);
- return !!f?.moment||ft==="FEED_TYPE_MOMENT"||ft==="FEED_TYPE_UNSPECIFIED"||ft==="UNSPECIFIED"}
-function hotKeepLog(arr){
- /* ★ 原样保留：不改名、不解析、不重排；曝光埋点端点文档未给，
-    这里只按 feedId 去重收集，供 hotExposeFlush() 接真实端点时原样回传。 */
- const seen=new Set(HOT_LOG.rows.map(x=>x.k));
- for(const f of (Array.isArray(arr)?arr:[])){
-  const lg=f?.recEventLog??f?.rec_event_log??f?.recEvent??null;
-  if(lg==null)continue;
-  const k=String(f?.feedId||f?.moment?.id||"");
-  if(!k||seen.has(k))continue;
-  seen.add(k);HOT_LOG.rows.push({k,log:lg});
-  if(HOT_LOG.rows.length>400)HOT_LOG.rows.shift()}}
-function hotExposeFlush(){return HOT_LOG.rows.map(x=>x.log)}
-/* 非 MOMENT 负载按 feedType 各自呈现，不伪装成动态卡、也不丢弃 */
-function hotCard(f,i){
- if(hotIsMoment(f))return feedCard(f,i);
- const ft=hotFeedType(f),ic=f?.interestCard||f?.chat||f?.notification||f?.task||{};
- const title=String(ic.title||ic.name||ic.text||ft.replace("FEED_TYPE_","")).trim();
- const desc=String(ic.description||ic.desc||ic.abstract||ic.content||"").trim();
- const el=document.createElement("article");el.className="msg hot-ic";
- el.setAttribute("data-hot-type",ft);
- el.innerHTML='<div class="body"><div class="head"><span class="nm">'+esc(cut(title,60))+
-  '</span><span class="tag hot-tag">'+esc(ft.replace("FEED_TYPE_",""))+'</span></div>'+
-  (desc?'<div class="desc">'+esc(cut(desc,240))+'</div>':
-   '<div class="desc" style="color:var(--ov)">该类型负载由服务端判别，原样保留</div>')+
-  '</div>';
- return el}
-/* ★ ★ 热门流完全独立的渲染：不复用推荐流 renderFeeds 的 applyTruth /
-   fixQueue / 候选池 / 洗牌那一整套前端加工。只做三件事：
-   ① 按服务端 feeds 原序逐个按 feedType 判别渲染；
-   ② 汇总条写明「服务端推荐序 · 未重排」，让口径可见；
-   ③ 底下按 isLastPage 给「加载更多」，翻页只加 pageToken。 */
-function hotRender(el){
- try{CLAMP_RO&&CLAMP_RO.disconnect()}catch(_){}
- window.__hotRendering=true;
+/* ================= ★★ 防「假到底」 =================
+   文档口径：isLastPage 才是分页终止判断。但服务端经常「没给 isLastPage
+   （proto3 省略 false）、也不给 nextPageToken」—— 旧版直接 d.last?"":d.next
+   把 next 置空，前端就当到底了。于是资料卡 UserStat 记 137 条、列表只翻到
+   23 条就停：下面写「已检索全部」，上面汇总条却还是「23 / 共 137 条」，
+   两个数字自相矛盾（用户说的「有零有整 / 到底了却没全部」）。
+   现在：没到底又没给游标时，用最后一条 feedId 当游标再探一页；探回全重复
+   或连续 2 次无新增才真停。热门账号流由 hotBuild / hotMore 单独判到底。 */
+function feedNextState(d,feeds,added,fbN){
+ if(d.last)return{next:"",last:true,fbN:0};          /* 服务端明确说到底 */
+ if(d.next)return{next:d.next,last:false,fbN:0};    /* 正常游标 */
+ /* 只要这一页有新行就继续兜底翻（fbN 归零），直到服务端给不出新行；
+    不能按累加次数提前刹车，否则 8 条分 4 页会停在第 3 页。 */
+ if(!added)return{next:"",last:true,fbN:0};         /* 探回全重复 → 真到底 */
+ const lastF=feeds[feeds.length-1],k=feedKey(lastF);
+ if(!k)return{next:"",last:true,fbN:0};
+ return{next:"id:"+k,last:false,fbN:0};}            /* 用末条 id 再探一页 */
+/* ================= 发现页「热门」：服务端官方「热门」账号动态 =================
+   ListFollowUnread（零业务参数）→ 找 name==="热门" 的 user → 取 userId，
+   再按 FEED_CATEGORY_USER_PUBLISH 拉这个账号发的动态。
+   ★ 取数统一走 loadFeeds()：第 4 参数 sess 传空串（不发 sessionId），
+     请求体只有 category + userId + pageSize（翻页才加 pageToken）。
+   ★ 绝不硬编码 userId；找不到账号就报错，绝不退回推荐流。
+   ★ 渲染复用通用 renderFeeds（applyTruth / fixQueue / 默认 feedCard），
+     不再有独立渲染 / 非 MOMENT 卡片 / 曝光日志收集。 */
+function hotUnreadNorm(x){
+ const src=x&&typeof x==="object"?x:{},
+  o=src.userBase||src.userInfo||src.user||src;
+ const uidv=String(src.userId??o?.userId??src.id??o?.id??"").trim(),
+  name=String(src.name??o?.name??src.nickname??o?.nickname??src.userName??"").trim(),
+  bio=String(src.bio??o?.bio??src.description??"").trim();
+ let a=src.avatarUrl??o?.avatarUrl??src.avatar??o?.avatarImage??src.avatarImage??"";
+ /* 头像兼容 {url} / {thumbUrl} 结构 */
+ if(a&&typeof a==="object")a=a.url||a.thumbUrl||a.originUrl||"";
+ return{userId:uidv,name,bio,avatar:String(a||"").trim()}}
+async function hotFindAccount(){
+ await ensure();
+ const r=await api(U.followUnread,{});       /* 零业务参数请求体 */
+ const arr=(Array.isArray(r?.items)?r.items:null)??
+  (Array.isArray(r?.list)?r.list:[]);
+ const rows=arr.map(hotUnreadNorm);
+ const hit=rows.find(x=>x.name===HOT_NAME&&x.userId);
+ if(!hit)throw new Error("服务端未下发「热门」账号（ListFollowUnread 里没有 name===\""+
+  HOT_NAME+"\" 的 user）");
+ HOT.userId=hit.userId;HOT.name=hit.name;HOT.bio=hit.bio;HOT.avatar=hit.avatar;
+ return hit}
+/* nextPageToken 是 JSON 串：{"session_id":…,"has_more":true,"from":10}。
+   能解析就返回 has_more 布尔值；解析不出返回 null（交给 isLastPage / 游标判断）。 */
+function feedHasMore(tok){
+ if(tok==null||tok==="")return null;
+ try{const o=JSON.parse(String(tok));
+  if(!o||typeof o!=="object")return null;
+  if(typeof o.has_more==="boolean")return o.has_more;
+  if(o.has_more==="true")return true;
+  if(o.has_more==="false")return false;
+ }catch(_){}
+ return null}
+/* 找账号 + 拉首屏；写 HOT.at / HOT.acc；失败时 err=friendly(...) */
+async function hotBuild(){
  try{
-  el.innerHTML="";
-  try{pubShowFab()}catch(_){}
-  const head=document.createElement("div");head.className="sum"+(disc.feeds.length?"":" calm");
-  head.innerHTML=IC("flame")+"<span>热门 · "+disc.feeds.length+
-   " 条 · 服务端推荐序（未重排）</span>";
-  const rst=document.createElement("button");rst.className="rst";rst.textContent="刷新";
-  rst.onclick=()=>hotLoad(true);head.appendChild(rst);el.appendChild(head);
-  const hs=document.createElement("div");hs.className="fs-wrap";hs.id="fsHost";
-  el.appendChild(hs);try{paintFollowStrip()}catch(_){}
-  if(disc.err)el.appendChild(errbox(disc.err));
-  if(!disc.feeds.length){el.insertAdjacentHTML("beforeend",
-   '<div class="empty">暂无热门内容<br>点右上角或「刷新」重试</div>');return}
-  disc.feeds.forEach((f,i)=>el.appendChild(hotCard(f,i)));
-  if(disc.next&&!disc.last){const w=document.createElement("div");w.className="feed-more-wrap";
-   const b=document.createElement("button");b.className="btn-t";b.id="feedMore";
-   b.textContent="加载更多";b.setAttribute("data-amore","feed");
-   b.onclick=moreFeeds;w.appendChild(b);el.appendChild(w)}
-  else if(disc.feeds.length){const p=document.createElement("div");p.className="empty";
-   p.style.padding="16px";p.textContent="已经到底啦";el.appendChild(p)}
- }finally{window.__hotRendering=false}}
-async function hotLoad(reset){
- if(disc.loading||!rf)return;disc.loading=true;
+  HOT.err="";
+  if(!rf)throw new Error("登录后才能读取服务端「热门」账号");
+  if(!HOT.userId||HOT.acc!==activeId||Date.now()-HOT.at>HOT_TTL)
+   await hotFindAccount();
+  const d=await loadFeeds("",HOT_CAT,HOT.userId,"",FEED_PAGE),
+   hm=feedHasMore(d.next);
+  Object.assign(disc,{
+   feeds:Array.isArray(d.feeds)?d.feeds:[],
+   next:hm===false?"":d.next,
+   last:!!d.last||hm===false,
+   loaded:true,acc:activeId,err:"",session:"",pool:new Map(),pageSize:FEED_PAGE});
+  lastFeed=disc.feeds.length;
+  HOT.at=Date.now();HOT.acc=activeId;
+ }catch(e){HOT.err=friendly(e&&e.message||"");throw e}}
+/* 登录检查 / TTL 缓存命中 / HOT.loading / 错误写入 disc.err 与 HOT.err */
+async function refreshHot(force){
+ if(HOT.loading)return;
  const el=$("discoverBody");
- if(reset)el.innerHTML='<div class="empty">加载热门动态…</div>';
- try{await ensure();
-  /* ★ 最小请求体：不带 sessionId / 不带随机 pageSize / 不随机翻页 */
-  const body={category:"FEED_CATEGORY_RECOMMEND",pageSize:FEED_PAGE};
-  if(!reset&&disc.next)body.pageToken=String(disc.next);
-  const r=await api(U.feeds,body);            /* ★ 标准头，不伪造设备 */
-  const raw=Array.isArray(r?.feeds)?r.feeds:[];
-  hotKeepLog(raw);                                  /* recEventLog 先原样留全 */
-  const rows=raw.slice();                           /* ★ 全部保留、原序、不洗牌、不重排 */
-  if(reset)disc.feeds=rows.slice();
-  else{const seen=new Set(disc.feeds.map(feedKey));
-   for(const f of rows){const k=feedKey(f);
-    if(k&&seen.has(k))continue;if(k)seen.add(k);disc.feeds.push(f)}}
-  /* ★ 文档明确：分页终止用 isLastPage，不用数组长度 */
-  const last=!!r?.isLastPage;
-  disc.next=last?"":String(r?.nextPageToken||"");
-  disc.last=last||!disc.next;
-  disc.pool=new Map();                             /* 热门不用「换一批」候选池 */
-  disc.loaded=true;disc.acc=discAccKey();disc.err="";disc.pageSize=FEED_PAGE;
-  hotRender(el);lastFeed=disc.feeds.length;refreshStatus();
-  /* ★ 公共快照要实时落回共享缓存：切账户保留的是「当前」列表，
-     否则翻到第 2 页后切账户会退回缓存里的第 1 页。 */
-  try{discSave()}catch(_){}
- }catch(e){disc.err=friendly(e&&e.message||"");
-  if(reset){el.innerHTML=`<div class="errbox">${esc(disc.err)}</div>`+
-   `<div class="empty">点右上角刷新或「刷新」重试</div>`;
-   if(view>=1)$("status").textContent="热门加载失败"}
-  else toast("加载更多热门失败："+disc.err,false)}
+ if(!rf){
+  HOT.err="登录后才能读取服务端「热门」账号";disc.err=HOT.err;
+  el.innerHTML='<div class="empty">'+esc(HOT.err)+'</div>';
+  if(view>=1)$("status").textContent="热门加载失败，点刷新重试";
+  return}
+ if(!force&&HOT.userId&&HOT.acc===activeId&&
+    Date.now()-HOT.at<HOT_TTL&&disc.loaded&&disc.acc===activeId){
+  renderFeeds(el);lastFeed=disc.feeds.length;refreshStatus();return}
+ HOT.loading=true;
+ el.innerHTML='<div class="empty">正在读取服务端「热门」…</div>';
+ try{refreshStatus()}catch(_){}
+ try{
+  await hotBuild();
+  HOT.err="";
+  try{renderFeeds(el)}catch(_){}
+  lastFeed=disc.feeds.length;
+  try{refreshStatus()}catch(_){}
+ }catch(e){
+  HOT.err=friendly(e&&e.message||"");disc.err=HOT.err;
+  el.innerHTML="";el.appendChild(errbox(HOT.err));
+  el.insertAdjacentHTML("beforeend",
+   '<div class="empty">点右上角刷新或「刷新」重试</div>');
+  if(view>=1)$("status").textContent="热门加载失败，点刷新重试";
+ }finally{
+  HOT.loading=false;
+  try{refreshStatus()}catch(_){}}}
+/* 续拉：feedKey 去重追加、renderFeeds(el,from) 增量渲染 */
+async function hotMore(){
+ if(disc.loading||!disc.next||disc.last)return;
+ disc.loading=true;
+ const b=$("feedMore");if(b){b.disabled=true;b.textContent="加载中…"}
+ const from=disc.feeds.length;
+ try{
+  await ensure();
+  if(!HOT.userId)await hotFindAccount();
+  const d=await loadFeeds(disc.next,HOT_CAT,HOT.userId,"",FEED_PAGE),
+   seen=new Set(disc.feeds.map(feedKey)),add=[];
+  for(const f of (Array.isArray(d.feeds)?d.feeds:[])){
+   const k=feedKey(f);
+   if(k&&seen.has(k))continue;
+   if(k)seen.add(k);
+   add.push(f)}
+  disc.feeds.push(...add);
+  const hm=feedHasMore(d.next);
+  disc.next=hm===false?"":d.next;
+  disc.last=!!d.last||hm===false||!d.next||!add.length;
+  renderFeeds($("discoverBody"),from);
+  lastFeed=disc.feeds.length;refreshStatus();
+ }catch(e){toast("加载更多失败："+friendly(e&&e.message||""),false);
+  const b2=$("feedMore");if(b2){b2.disabled=false;b2.textContent="加载更多"}}
  finally{disc.loading=false}}
-async function refreshFeeds(){if(disc.loading||!rf)return;
- if(disc.cat==="HOT")return hotLoad(true);        /* ★ 热门走文档口径，不洗牌 */
+async function refreshFeeds(){
+ if(disc.cat==="HOT")return refreshHot(true);      /* ★ 热门账号动态，独立于推荐流 */
+ if(disc.loading||!rf)return;
  disc.loading=true;
  const el=$("discoverBody");el.innerHTML=`<div class="empty">换一批${catLabel()}…</div>`;
  try{await ensure();
@@ -6281,7 +6357,7 @@ async function refreshFeeds(){if(disc.loading||!rf)return;
   const changed=pick.length!==disc.feeds.length||
    pick.some((f,i)=>feedKey(f)!==disc.feeds[i]);
   disc.feeds=pick;
-  disc.loaded=true;disc.acc=discAccKey();disc.err="";renderFeeds(el);
+  disc.loaded=true;disc.acc=activeId;disc.err="";renderFeeds(el);
   lastFeed=disc.feeds.length;refreshStatus();
   /* 池子实在只有这几条时如实说明，不假装换了一批新内容 */
   if(!changed||newer.length===0&&disc.pool.size<=FEED_PAGE)
@@ -6290,8 +6366,9 @@ async function refreshFeeds(){if(disc.loading||!rf)return;
   el.innerHTML=`<div class="errbox">${esc(disc.err)}</div><div class="empty">点右上角刷新或「刷新」重试</div>`;
   if(view>=1)$("status").textContent="加载失败"}
  finally{disc.loading=false}}
-async function moreFeeds(){if(disc.loading)return;
- if(disc.cat==="HOT")return hotLoad(false);       /* ★ 热门按 pageToken 顺序翻页 */
+async function moreFeeds(){
+ if(disc.cat==="HOT"){hotMore();return}             /* ★ 热门按 pageToken 续拉 */
+ if(disc.loading)return;
  /* 候选池里还有没展示过的，先随机给一屏，不必再打接口 */
  const shown=new Set(disc.feeds.map(feedKey));
  const rest=[...disc.pool.values()].filter(f=>!shown.has(feedKey(f)));
@@ -6406,14 +6483,31 @@ function bindGallery(card,imgSel){
   if(left===1){const box=g.querySelector(".feed-gal-dots");if(box)box.remove()}
   upd()});
 }
-function renderFeeds(el){
- /* ★ ★ 真因（用户「热门没用我这个方法」）：热门只在 hotLoad 里调 hotRender，
-    但 setView(1) 切回发现页、repaintAllFeeds() 删动态/点赞后重绘、
-    点已选中的热门入口……全都走 renderFeeds（推荐流那套 applyTruth +
-    fixQueue 补拉 + 候选池），热门立刻被重绘成推荐流口径：
-    非 MOMENT 负载被当成动态、汇总条没有「服务端推荐序」、还可能原地补拉。
-    统一在这里分流，所有重绘入口都落在文档口径上。 */
- if(disc.cat==="HOT")return hotRender(el);
+function renderFeeds(el,from){
+ /* ★ 热门账号动态也走通用渲染：applyTruth / fixQueue / 默认 feedCard /
+    通用汇总条「热门 · N 条动态」。不再有独立渲染分流。
+    from>0 时是续拉增量：已有卡片不重建，只追加新卡片（条目不跳）。 */
+ const start=Number.isFinite(from)&&from>0?Math.min(from,disc.feeds.length):0;
+ if(start>0){
+  try{pubShowFab()}catch(_){}
+  try{applyTruth({moments:disc.feeds.slice(start).map(f=>({...(f?.moment||{}),id:feedInfo(f).id}))})}catch(_){}
+  const sm=el.querySelector(".sum span");
+  if(sm)sm.textContent=catLabel()+" · "+disc.feeds.length+" 条动态";
+  const oldMore=el.querySelector(".feed-more-wrap");if(oldMore)oldMore.remove();
+  [...el.querySelectorAll(".empty")].forEach(p=>{
+   if(p.textContent==="已经到底啦"||/^暂无/.test(p.textContent))p.remove()});
+  for(let i=start;i<disc.feeds.length;i++){
+   const c=feedCard(disc.feeds[i],i);
+   try{c.style.animation="none"}catch(_){}
+   el.appendChild(c)}
+  if(disc.next||discPoolRest()>0){
+   const w=document.createElement("div");w.className="feed-more-wrap";
+   const b=document.createElement("button");b.className="btn-t";b.id="feedMore";
+   b.textContent="加载更多";b.setAttribute("data-amore","feed");
+   b.onclick=moreFeeds;w.appendChild(b);el.appendChild(w)}
+  else if(disc.feeds.length){const p=document.createElement("div");p.className="empty";
+   p.style.padding="16px";p.textContent="已经到底啦";el.appendChild(p)}
+  return}
  /* 重绘前解绑旧卡片的所有观察，避免共享 RO 上挂着已移除节点 */
  try{CLAMP_RO&&CLAMP_RO.disconnect()}catch(_){}
  el.innerHTML="";
@@ -6760,7 +6854,7 @@ const PF_TABS=["publish","likes","favorite","recent"];
 const PF_CAT={publish:"FEED_CATEGORY_USER_PUBLISH",
  likes:"FEED_CATEGORY_USER_LIKES",favorite:"FEED_CATEGORY_USER_FAVORITE"};
 const PF_LABEL={publish:"动态",likes:"点赞",favorite:"收藏",recent:"最近浏览"};
-const blankPfTab=()=>({feeds:[],next:"",last:false,loaded:false,err:"",loading:false});
+const blankPfTab=()=>({feeds:[],next:"",last:false,loaded:false,err:"",loading:false,fbN:0});
 const blankPfTabs=()=>({publish:blankPfTab(),likes:blankPfTab(),favorite:blankPfTab(),recent:blankPfTab()});
 profile.tab="publish";profile.tabState=blankPfTabs();
 profile.counts={likes:null,favorite:null};   /* null=加载中 / 未取到 */
@@ -6781,20 +6875,32 @@ async function countMyFeeds(cat,uid){
  const key=pfCountKey(cat,uid),hit=PF_COUNT_CACHE.get(key);
  if(hit&&Date.now()-hit.ts<45000)return hit;
  await ensure();
- const sess=newFeedSess();let tok="",n=0,pages=0,capped=false;
+ const sess=newFeedSess();let tok="",n=0,pages=0,stall=0,capped=false;
  const seen=new Set();
- /* 上限 15 页 × 50 条 = 750：正常点赞/收藏远不到，触顶就如实加 + */
- while(pages<15){
+ /* ★★ 旧版 15 页 × 50 条硬上限 → 触顶就给数字挂个「+」。
+    用户明确不要这个符号，而且「服务端没给 nextPageToken」时旧版直接 break
+    （假到底），数字反而偏小。现在和主列表用同一套兜底：
+      · isLastPage 才算到底；没给游标就用最后一条 feedId 再探一页；
+      · 连续 2 次没有新增（探回全重复）就停，不空转；
+      · 60 页纯安全上限，正常数据碰不到，触顶也只显示数字本身。
+    → 拿到的就是服务端真值，数字后面不再有 +。 */
+ while(pages<60){
   const d=await loadFeeds(tok,cat,uid,sess,50);
+  let added=0;
   d.feeds.forEach((f,i)=>{const k=feedKey(f)||("p"+pages+"i"+i);
-   if(!seen.has(k)){seen.add(k);n++}});
+   if(!seen.has(k)){seen.add(k);n++;added++}});
   pages++;
-  if(d.last||!d.next||!d.feeds.length)break;
-  tok=d.next;
+  const nx=feedNextState(d,d.feeds,added,0);
+  if(nx.last)break;
+  tok=nx.next;
+  if(!added){stall++;if(stall>=2)break}else stall=0;
  }
- if(pages>=15&&tok)capped=true;
+ if(pages>=60&&tok)capped=true;
  const out={n,capped,ts:Date.now()};PF_COUNT_CACHE.set(key,out);return out}
-function pfCountText(c){if(!c)return"—";return c.capped?(c.n+"+"):String(c.n)}
+/* ★ 不再拼「+」：计数是服务端全量真值；万一碰到安全上限，
+   只在 title 里如实说明，数字本身保持纯数字。 */
+function pfCountText(c){if(!c)return"—";return String(c.n)}
+function pfCountTitle(c){return c&&c.capped?"已达安全翻页上限，可能未拉全":""}
 function pfPaintTabs(){
  const tabs=$("pfTabs"),mine=isMeProfile();
  if(tabs)tabs.hidden=!mine;
@@ -6808,19 +6914,23 @@ function pfPaintTabs(){
  const st=profile.stat||{},z=v=>{const x=Number(v);return Number.isFinite(x)&&x>0?x:0};
  const e0=$("pfCntPublish");if(e0)e0.textContent=String(z(st.momentNum));
  const e1=$("pfCntLikes"),e2=$("pfCntFavorite"),e3=$("pfCntRecent");
- if(e1)e1.textContent=profile.counts.likes?pfCountText(profile.counts.likes):"…";
- if(e2)e2.textContent=profile.counts.favorite?pfCountText(profile.counts.favorite):"…";
+ if(e1){e1.textContent=profile.counts.likes?pfCountText(profile.counts.likes):"…";
+  e1.title=profile.counts.likes?pfCountTitle(profile.counts.likes):""}
+ if(e2){e2.textContent=profile.counts.favorite?pfCountText(profile.counts.favorite):"…";
+  e2.title=profile.counts.favorite?pfCountTitle(profile.counts.favorite):""}
  if(e3){try{recentLoad();e3.textContent=String(RECENT.list.length)}catch(_){e3.textContent="0"}}}
 async function refreshProfileCounts(force){
  if(!isMeProfile())return;
  for(const t of ["likes","favorite"]){
   const el=$(t==="likes"?"pfCntLikes":"pfCntFavorite");
-  if(!force&&profile.counts[t]){if(el)el.textContent=pfCountText(profile.counts[t]);continue}
+  if(!force&&profile.counts[t]){if(el){el.textContent=pfCountText(profile.counts[t]);
+    el.title=pfCountTitle(profile.counts[t])}continue}
   if(el)el.textContent="…";
   countMyFeeds(PF_CAT[t],profile.id).then(c=>{
    if(!profile.open||!isMeProfile())return;
    profile.counts[t]=c;
-   const e=$(t==="likes"?"pfCntLikes":"pfCntFavorite");if(e)e.textContent=pfCountText(c);
+   const e=$(t==="likes"?"pfCntLikes":"pfCntFavorite");
+   if(e){e.textContent=pfCountText(c);e.title=pfCountTitle(c)}
    pfPaintTabs();
   }).catch(()=>{
    if(!profile.open||!isMeProfile())return;
@@ -6828,7 +6938,7 @@ async function refreshProfileCounts(force){
 function pfSetTab(t){
  t=String(t||"publish");if(!PF_TABS.includes(t)||!isMeProfile())return;
  if(profile.tab===t)return;
- profile.tab=t;profile.err="";
+ profile.tab=t;profile.err="";pfSReset(true);
  pfPaintTabs();
  const st=profile.tabState[t];
  if(!st.loaded)refreshProfileFeeds(t);else renderProfileList($("profileList"));
@@ -6912,12 +7022,19 @@ async function refreshProfileFeeds(tab){
   try{recentLoad();
    st.feeds=RECENT.list.map(x=>x.f||{}).filter(f=>feedInfo(f).id);
    st.next="";st.last=true;st.loaded=true;st.err="";profile.acc=activeId;
-   if(active())renderProfileList(el)}catch(_){}
+   if(PF_S.active){PF_S.hits=[];PF_S.scanned=0;pfSCollect()}
+  if(active())renderProfileList(el)}catch(_){}
   st.loading=false;return}
  if(active())el.innerHTML=`<div class="pf-loading">加载${PF_LABEL[tab]||"作品"}…</div>`;
  try{await ensure();const d=await loadUserFeeds("",tab);
-  st.feeds=d.feeds;st.next=d.last?"":d.next;st.last=d.last;
+  st.feeds=d.feeds;
+  const seen=new Set();let added=0;
+  d.feeds.forEach(f=>{const k=feedKey(f);if(!k||seen.has(k))return;seen.add(k);added++});
+  st.fbN=0;
+  const nx=feedNextState(d,st.feeds,added,0);
+  st.next=nx.next;st.last=nx.last;st.fbN=nx.fbN;
   st.loaded=true;st.err="";profile.acc=activeId;
+  if(PF_S.active){PF_S.hits=[];PF_S.scanned=0;pfSCollect()}
   if(active())renderProfileList(el);
  }catch(e){st.err=friendly(e.message);
   if(active())el.innerHTML=`<div class="errbox">${esc(st.err)}</div><div class="empty">点右上角刷新重试</div>`}
@@ -6929,15 +7046,322 @@ async function moreProfileFeeds(tab){
  st.loading=true;
  const b=$("pfMore");if(b){b.disabled=true;b.textContent="加载中…"}
  try{const d=await loadUserFeeds(st.next,tab),
-  seen=new Set(st.feeds.map(f=>String(f?.feedId||f?.moment?.id||"")));
+  seen=new Set(st.feeds.map(f=>String(f?.feedId||f?.moment?.id||""))),n0=st.feeds.length;
   for(const f of d.feeds){const k=String(f?.feedId||f?.moment?.id||"");
    if(k&&!seen.has(k)){seen.add(k);st.feeds.push(f)}else if(!k)st.feeds.push(f)}
-  st.next=d.last?"":d.next;st.last=d.last;
-  if(profile.tab===tab)renderProfileList($("profileList"));
+  const nx=feedNextState(d,st.feeds,st.feeds.length-n0,st.fbN||0);
+  st.next=nx.next;st.last=nx.last;st.fbN=nx.fbN;
+  /* ★ 搜索态由 pfSearchScan 统一增量刷新；这里再 render 会重建卡片导致跳 */
+  if(profile.tab===tab&&!PF_S.active)renderProfileList($("profileList"));
  }catch(e){toast("加载更多失败："+friendly(e.message),false);
   const b2=$("pfMore");if(b2){b2.disabled=false;b2.textContent="加载更多"}}
  finally{st.loading=false}}
-function renderProfileList(el){el.innerHTML="";
+/* ================= 资料页内「搜索这个人发的动态」 =================
+   自己的个人资料页 / 点别人头像进的资料页 / TA 的动态页 共用这套。
+   ★ 不做全局 SearchMoments：那样会把别人的动态混进来，也不保证按 userId 过滤。
+     这里在当前板块的真实 Feed[] 上做全文匹配，到底后如实写「已检索全部」。
+   ★ 匹配范围：标题、正文、话题、@、链接文字、对话分享正文、作者名、标签。
+
+   ★★ 用户口径：「恢复无限找，但是到达动态数停止」。
+     · 「无限找」= 自动持续翻页：首屏无条件起一轮，翻完立刻接下一轮，
+       不再要求「命中少于 3 条」「按钮在视口内」，也去掉 8 页硬上限 /
+       连续 2 次没命中这类**提前刹车**。滑到底的通用 IO 通道（pfs/ufs）
+       也恢复，作为触底补充；两条路径共用同一把 busy 锁，不会重复翻页。
+     · 「到数停」= 唯一主停止条件仍是 已检索条目 >= 此人动态总数
+       （UserStat.momentNum / 点赞收藏全量真值 / 最近浏览本机记录数）。
+       到点即停：不发下一页、隐藏「继续查找」、写明「共 N 条」。
+     · 只在异常时兜底：服务端到底、连续空页轮次上限（真值缺失时）、
+       40 轮安全上限 —— 这些不会在正常数据上提前触发。
+     · 条目不跳继续保留：稳定骨架 + 增量 append + 追加卡片关入场动画。
+     · ★★ 防「假到底」：服务端没给 isLastPage 又没给 nextPageToken 时，
+       用最后一条 feedId 兜底续翻，不再翻两页就「已检索全部」；
+       真到底时汇总条分母改用实际条数，与底部文案口径一致。
+     · ★★ 分母不小于已检索条数：资料卡 UserStat 与 ListFeeds 口径不同时
+       （如记 3 条、实际 4 条），取 max 并在底部说明差异，绝不显示
+       「已检索 4 / 共 3 条」这种自相矛盾的数字。 */
+const PF_S={active:false,q:"",hits:[],scanned:0,busy:false,seq:0,rounds:0,empty:0,stopAt:null,done:false};
+const UF_S={active:false,q:"",hits:[],scanned:0,busy:false,seq:0,rounds:0,empty:0,stopAt:null,done:false};
+/* ★ 只在异常 / 真值缺失时兜底，正常数据不会提前刹车：
+   40 轮安全上限（防服务端永远给 token 且永远空页的真·死循环）；
+   连续 3 轮空页仅在取不到此人动态数时才停。 */
+const SEARCH_HARD_MAX=40,SEARCH_EMPTY_STOP=3;
+/* ================= 「此人动态数」与停止判定 =================
+   ★ 服务端真值，不拿前端猜：
+     · 动态(USER_PUBLISH) → GetUserProfile.userStat.momentNum；
+     · 点赞 / 收藏 → countMyFeeds 全量翻页去重后的 n（UserStat 没有这两项）；
+     · 最近浏览 → 本机记录条数（本来就不翻页）；
+     · TA 的动态页 → 同 id 的主页 stat，或打开时补拉的那份 userStat。
+   返回 null 表示真值暂缺，此时才退回「到底 / 硬上限 / 连续无命中」。 */
+function pfTotal(){
+ try{
+  const t=profile.tab;
+  if(t==="recent")return (RECENT.list||[]).length;
+  if(t==="publish"){
+   const n=Number(profile.stat?.momentNum);
+   return Number.isFinite(n)&&n>0?n:null}
+  const c=t==="likes"?profile.counts.likes:profile.counts.favorite;
+  const n=Number(c&&c.n);return Number.isFinite(n)&&n>0?n:null
+ }catch(_){return null}}
+function ufTotal(){
+ try{
+  if(profile.open&&String(profile.id)===String(uf.id)){
+   const n=Number(profile.stat?.momentNum);
+   if(Number.isFinite(n)&&n>0)return n}
+  if(Number.isFinite(uf.total)&&uf.total>0)return uf.total;
+  const hit=PROFILE.get(profileKey(uf.id));
+  const n=Number(hit?.userStat?.momentNum??hit?.stat?.momentNum);
+  if(Number.isFinite(n)&&n>0)return n
+ }catch(_){}
+ return null}
+/* ★★ 用户口径：查询条目（已检索条数）>= 此人动态数 → 停。
+   服务端已到底也算停（没页可查了，不是「继续找」）。 */
+function sReached(st,total){return total!=null&&total>0&&st.scanned>=total}
+function sDone(st,total,next){return sReached(st,total)||!next}
+function sMark(st,total,next){st.stopAt=total;st.done=sDone(st,total,next);return st.done}
+/* ★★ 「无限找」的闸门：只要没到数、没到底，就一直允许下一轮。
+   total 已知时完全不看 empty（中途空页也继续找，直到检索够数）；
+   total 缺失时才用连续空页 / 40 轮安全上限兜底。 */
+function sGuard(st,total,next){
+ if(sDone(st,total,next))return false;
+ if(st.rounds>=SEARCH_HARD_MAX)return false;
+ if(total==null&&st.empty>=SEARCH_EMPTY_STOP)return false;
+ return true}
+function sStopWhy(st,total,next){
+ if(sReached(st,total))return "reach";
+ if(!next)return "end";
+ return "guard"}
+/* 占位文案跟着「这是谁的主页」走：自己的写「我的」，别人写「TA 的」。
+   只在初始化 / 打开主页时算一次会串台，所以重置与聚焦都重新取。 */
+function pfSearchPh(){try{return isMeProfile()?"搜索我的动态…":"搜索 TA 的动态…"}catch(_){return "搜索动态…"}}
+function ufSearchPh(){return "搜索 TA 的动态…"}
+function feedSearchText(f){
+ let o={};try{o=feedInfo(f)}catch(_){return ""}
+ const m=f?.moment||{},c=m.content||{},el=c.externalLink||{},parts=[
+  o.title,o.excerpt,o.name,o.abio,o.tag,String(o.time||""),
+  c.text,c.excerpt,c.title,el.title,el.description,m.text,m.title,m.excerpt,
+  o.chatTitle,o.chatAbstract,o.rawMsg,o.chatShareId];
+ (o.tags||[]).forEach(t=>parts.push(t.name));
+ const tg=Array.isArray(m.hashtags)?m.hashtags:(Array.isArray(f?.hashtags)?f.hashtags:[]);
+ tg.forEach(h=>parts.push(h?.name,h?.hashtag?.name,h?.title,h?.hashtagName));
+ const lk=Array.isArray(c.links)?c.links:(Array.isArray(m.links)?m.links:[]);
+ lk.forEach(x=>parts.push(x?.displayText,x?.text,x?.url,x?.display_text));
+ const mn=Array.isArray(c.mentions)?c.mentions:(Array.isArray(m.mentions)?m.mentions:[]);
+ mn.forEach(x=>parts.push(x?.name,x?.userId));
+ (o.segs||[]).forEach(x=>parts.push(x?.text,x?.think));
+ (Array.isArray(o.imgs)?o.imgs:[]).forEach(x=>parts.push(x?.alt,x?.name));
+ return parts.filter(v=>v!=null&&v!=="").map(v=>String(v)).join(" \n ").toLowerCase()}
+function feedMatch(f,q){const k=String(q||"").trim().toLowerCase();
+ return !!k&&feedSearchText(f).includes(k)}
+function sHlCard(c,q){if(!q)return c;
+ c.querySelectorAll(".feed-title,.feed-bio,.name,.feed-tag").forEach(n=>{
+  try{n.innerHTML=srHl(n.innerHTML,q)}catch(_){}});
+ return c}
+function pfSCollect(){
+ const arr=profile.feeds||[];
+ for(let i=PF_S.scanned;i<arr.length;i++)if(feedMatch(arr[i],PF_S.q))PF_S.hits.push(arr[i]);
+ PF_S.scanned=arr.length}
+function ufSCollect(){
+ const arr=uf.feeds||[];
+ for(let i=UF_S.scanned;i<arr.length;i++)if(feedMatch(arr[i],UF_S.q))UF_S.hits.push(arr[i]);
+ UF_S.scanned=arr.length}
+function sClearBody(el,id){
+ const body=el&&el.querySelector("#"+id);
+ if(body){body.innerHTML="";el._sRendered=0}}
+function pfSReset(silent){
+ PF_S.active=false;PF_S.q="";PF_S.hits=[];PF_S.scanned=0;PF_S.busy=false;PF_S.seq++;
+ PF_S.rounds=0;PF_S.empty=0;PF_S.stopAt=null;PF_S.done=false;
+ const i=$("pfSearchInput");if(i){i.value="";try{i.placeholder=pfSearchPh()}catch(_){}}
+ const c=$("pfSearchClear");if(c)c.hidden=true;
+ sClearBody($("profileList"),"pfSBody");
+ if(!silent&&profile.open){try{renderProfileList($("profileList"))}catch(_){}}}
+function ufSReset(silent){
+ UF_S.active=false;UF_S.q="";UF_S.hits=[];UF_S.scanned=0;UF_S.busy=false;UF_S.seq++;
+ UF_S.rounds=0;UF_S.empty=0;UF_S.stopAt=null;UF_S.done=false;
+ const i=$("ufSearchInput");if(i){i.value="";try{i.placeholder=ufSearchPh()}catch(_){}}
+ const c=$("ufSearchClear");if(c)c.hidden=true;
+ sClearBody($("ufList"),"ufSBody");
+ if(!silent&&uf.open){try{renderUfList()}catch(_){}}}
+/* 只有「继续查找」按钮真的在视口里才续查；按钮节点稳定，不靠新建节点触发 */
+function searchBtnVisible(id){
+ const b=document.getElementById(id);if(!b||b.hidden)return false;
+ const r=b.getBoundingClientRect(),h=window.innerHeight||800;
+ return r.top<=h+80&&r.bottom>=0}
+function pfSearchStart(q){
+ q=String(q||"").trim();if(!q){pfSReset();return}
+ if(!profile.open)return;
+ PF_S.seq++;PF_S.active=true;PF_S.q=q;PF_S.hits=[];PF_S.scanned=0;
+ PF_S.busy=false;PF_S.rounds=0;PF_S.empty=0;
+ const c=$("pfSearchClear");if(c)c.hidden=false;
+ const el=$("profileList");sClearBody(el,"pfSBody");
+ pfSCollect();
+ /* ★ 首屏先判到数；没到数就无条件起一轮自动持续查找（恢复「无限找」） */
+ sMark(PF_S,pfTotal(),profile.next);
+ try{pfRenderSearch(el)}catch(_){}
+ if(autoMoreOn&&sGuard(PF_S,pfTotal(),profile.next))
+  setTimeout(()=>pfSearchScan(true),0)}
+async function pfSearchScan(auto){
+ if(!PF_S.active||PF_S.busy||profile.loading)return;
+ const total0=pfTotal();
+ if(!sGuard(PF_S,total0,profile.next)){PF_S.done=true;return}
+ if(auto&&!autoMoreOn)return;
+ PF_S.busy=true;const my=PF_S.seq,el=$("profileList");
+ let ok=false;sMark(PF_S,total0,profile.next);
+ try{pfRenderSearch(el)}catch(_){}
+ try{
+  const n0=profile.feeds.length;
+  await moreProfileFeeds(profile.tab);      /* 搜索态下它不再自己重绘 */
+  if(my!==PF_S.seq||!PF_S.active)return;
+  pfSCollect();
+  PF_S.rounds++;
+  PF_S.empty=(profile.feeds.length>n0)?0:PF_S.empty+1;
+  ok=true;
+ }catch(_){PF_S.empty++}
+ finally{
+  if(my===PF_S.seq){
+   PF_S.busy=false;
+   const total=pfTotal();
+   sMark(PF_S,total,profile.next);
+   try{pfRenderSearch(el)}catch(_){}
+   /* ★★ 恢复无限找：没到数、没到底就接着翻，不再看命中数 / 空翻 / 视口。 */
+   if(auto&&ok&&PF_S.active&&sGuard(PF_S,total,profile.next)&&autoMoreOn){
+    setTimeout(()=>pfSearchScan(true),140)}
+  }
+ }
+}
+function ufSearchStart(q){
+ q=String(q||"").trim();if(!q){ufSReset();return}
+ if(!uf.open)return;
+ UF_S.seq++;UF_S.active=true;UF_S.q=q;UF_S.hits=[];UF_S.scanned=0;
+ UF_S.busy=false;UF_S.rounds=0;UF_S.empty=0;
+ const c=$("ufSearchClear");if(c)c.hidden=false;
+ const el=$("ufList");sClearBody(el,"ufSBody");
+ ufSCollect();
+ sMark(UF_S,ufTotal(),uf.next);
+ ufRenderSearch(el);
+ if(autoMoreOn&&sGuard(UF_S,ufTotal(),uf.next))
+  setTimeout(()=>ufSearchScan(true),0)}
+async function ufSearchScan(auto){
+ if(!UF_S.active||UF_S.busy||uf.loading)return;
+ const total0=ufTotal();
+ if(!sGuard(UF_S,total0,uf.next)){UF_S.done=true;return}
+ if(auto&&!autoMoreOn)return;
+ UF_S.busy=true;const my=UF_S.seq,el=$("ufList");
+ let ok=false;sMark(UF_S,total0,uf.next);
+ try{ufRenderSearch(el)}catch(_){}
+ try{
+  const n0=uf.feeds.length;
+  await moreUserFeeds();                  /* 搜索态下它不再自己重绘 */
+  if(my!==UF_S.seq||!UF_S.active)return;
+  ufSCollect();
+  UF_S.rounds++;
+  UF_S.empty=(uf.feeds.length>n0)?0:UF_S.empty+1;
+  ok=true;
+ }catch(_){UF_S.empty++}
+ finally{
+  if(my===UF_S.seq){
+   UF_S.busy=false;
+   const total=ufTotal();
+   sMark(UF_S,total,uf.next);
+   try{ufRenderSearch(el)}catch(_){}
+   if(auto&&ok&&UF_S.active&&sGuard(UF_S,total,uf.next)&&autoMoreOn){
+    setTimeout(()=>ufSearchScan(true),140)}
+  }
+ }
+}
+/* ★ 稳定骨架：只在首次（或切回正常列表后）建一次，之后只改文字 + 增量 append。
+   判定依据是骨架节点是否还在，不依赖 dataset，切人 / 换词 / 刷新都能自洽。 */
+function searchSkeleton(el,ids,onClear){
+ let body=el.querySelector("#"+ids.body);
+ if(!body){
+  el.innerHTML="";
+  const meta=document.createElement("div");meta.className="usearch-meta";meta.id=ids.meta;
+  const txt=document.createElement("span");txt.id=ids.txt;meta.appendChild(txt);
+  const x=document.createElement("button");x.className="btn-x";x.type="button";
+  x.textContent="清除搜索";x.onclick=onClear;meta.appendChild(x);
+  el.appendChild(meta);
+  body=document.createElement("div");body.id=ids.body;el.appendChild(body);
+  const foot=document.createElement("div");foot.className="feed-more-wrap";foot.id=ids.foot;
+  const cont=document.createElement("button");cont.className="btn-t";cont.id=ids.cont;
+  cont.type="button";cont.onclick=ids.onMore;
+  /* ★ 恢复触底自动续查通道：按钮是稳定骨架里的固定节点，不重建，
+     AM_STALL 用 rounds 计数也不会被空页误停。 */
+  if(ids.am)cont.setAttribute("data-amore",ids.am);
+  foot.appendChild(cont);el.appendChild(foot);
+  const tip=document.createElement("div");tip.className="usearch-tip";tip.id=ids.tip;
+  el.appendChild(tip);
+  el._sRendered=0;
+ }
+ return{body,
+  txt:el.querySelector("#"+ids.txt),cont:el.querySelector("#"+ids.cont),
+  tip:el.querySelector("#"+ids.tip)}}
+function searchPaint(el,ids,st,hits,q,next,total,onClear,onMore){
+ const k=searchSkeleton(el,ids,onClear);
+ /* hits 被重算（刷新 / 换词）时自愈，避免旧卡片残留或重复 append */
+ if((el._sRendered||0)>hits.length){k.body.innerHTML="";el._sRendered=0}
+ const reached=sReached(st,total),done=sDone(st,total,next),
+  why=sStopWhy(st,total,next);
+ /* ★★ 汇总条分母永远不小于「已检索条数」：
+    资料卡 UserStat.momentNum 与 ListFeeds 实际返回常常口径不同
+    （比如资料卡记 3 条、列表实际回来 4 条），旧版直接显示
+    「已检索 4 / 共 3 条」—— 已检索超过总数，看着就是错的。
+    现在：
+      · 真到底 → 分母 = 实际 scanned；
+      · 其它情况 → 分母 = max(资料卡 total, 实际 scanned)，
+        并在底部如实写明「资料卡记 X 条，以实际返回为准」；
+      · total 取不到时不挂分母，只写「已检索 N 条」。 */
+ const hasTotal=total!=null&&total>0,
+  effTotal=why==="end"?st.scanned:(hasTotal?Math.max(total,st.scanned):null),
+  over=hasTotal&&why!=="end"&&st.scanned>total;
+ st.stopAt=effTotal;st.done=done;
+ k.txt.innerHTML=IC("search")+"<span>搜索「"+esc(q)+"」 · 找到 <b>"+
+  hits.length+"</b> 条 · 已检索 "+st.scanned+
+  (why==="end"?" 条 · 已到底（共 "+st.scanned+" 条）":
+   (effTotal!=null&&effTotal>0?" / 共 "+effTotal+" 条":""))+"</span>";
+ try{applyTruth({moments:hits.map(f=>({...(f?.moment||{}),id:feedInfo(f).id}))})}catch(_){}
+ for(let i=el._sRendered||0;i<hits.length;i++){
+  const c=sHlCard(feedCard(hits[i],i),q);
+  /* ★ 追加卡片不重播 stagger 入场动画，已有卡片也不重建 → 条目不跳 */
+  try{c.style.animation="none"}catch(_){}
+  k.body.appendChild(c)}
+ el._sRendered=hits.length;
+ const emp=k.body.querySelector(".usearch-empty");
+ if(!hits.length){
+  if(!emp){const d=document.createElement("div");
+   d.className="empty usearch-empty";
+   d.innerHTML="暂时没有匹配的动态<br>换个关键词，或点「继续查找」翻更早的动态";
+   k.body.appendChild(d)}
+ }else if(emp)emp.remove();
+ if(st.busy){k.cont.hidden=false;k.cont.disabled=true;
+  k.cont.textContent="正在继续查找…";
+  k.cont.setAttribute("data-am-loading","1");k.tip.textContent=""}
+ else if(done){k.cont.hidden=true;k.cont.removeAttribute("data-am-loading");
+  k.tip.textContent=why==="reach"
+   ?(over
+     ?"已检索 "+st.scanned+" 条，超过资料卡记的 "+total+
+      " 条（口径不一致，以实际返回为准），停止查找"
+     :"已检索 "+st.scanned+" 条，达到此人动态总数 "+total+" 条，停止查找")
+   :(why==="end"
+     ?"服务端已到底 · 实际共 "+st.scanned+" 条"+
+      (total!=null&&total>st.scanned
+       ?"（资料卡记 "+total+" 条，与此列表口径不一致，以实际返回为准）":"")
+     :"已检索 "+st.scanned+" 条，服务端未再返回新内容，停止查找")}
+ else{k.cont.hidden=false;k.cont.disabled=false;
+  k.cont.removeAttribute("data-am-loading");k.cont.textContent="继续查找";
+  k.tip.textContent="正在自动持续查找 · 检索到共 "+(effTotal||"全部")+" 条即停"}}
+const PF_IDS={meta:"pfSMeta",txt:"pfSMetaTxt",body:"pfSBody",foot:"pfSFoot",
+ cont:"pfSContinue",tip:"pfSTip",am:"pfs",onMore:()=>pfSearchScan(false)};
+const UF_IDS={meta:"ufSMeta",txt:"ufSMetaTxt",body:"ufSBody",foot:"ufSFoot",
+ cont:"ufSContinue",tip:"ufSTip",am:"ufs",onMore:()=>ufSearchScan(false)};
+function pfRenderSearch(el){
+ if(!el)return;
+ searchPaint(el,PF_IDS,PF_S,PF_S.hits,PF_S.q,profile.next,pfTotal(),()=>pfSReset(),PF_IDS.onMore)}
+function ufRenderSearch(el){
+ if(!el)return;
+ searchPaint(el,UF_IDS,UF_S,UF_S.hits,UF_S.q,uf.next,ufTotal(),()=>ufSReset(),UF_IDS.onMore)}
+function renderProfileList(el){
+ /* ★ 必须早于 el.innerHTML=""：搜索态用稳定骨架增量渲染，清了就会一直跳 */
+ if(PF_S.active){pfRenderSearch(el);return}
+ el.innerHTML="";
  if(profile.tab==="recent"){
   const h=document.createElement("div");h.className="rc-hero";
   h.innerHTML=`<button class="btn-t" id="pfOpenRecent" type="button">打开最近浏览页</button>`;
@@ -6954,6 +7378,7 @@ function renderProfileList(el){el.innerHTML="";
  profile.feeds.forEach((f,i)=>el.appendChild(feedCard(f,i)));
  if(profile.next){const w=document.createElement("div");w.className="feed-more-wrap";
   const b=document.createElement("button");b.className="btn-t";b.id="pfMore";b.textContent="加载更多";
+  b.setAttribute("data-amore","pf");
   b.onclick=()=>moreProfileFeeds(profile.tab);w.appendChild(b);el.appendChild(w)}
  else if(profile.tab!=="recent"){const p=document.createElement("div");p.className="empty";
   p.style.padding="16px";p.textContent="已经到底啦";el.appendChild(p)}}
@@ -6961,25 +7386,28 @@ function renderProfileList(el){el.innerHTML="";
    作品走 ListFeeds + FEED_CATEGORY_USER_PUBLISH + userId；卡片与发现页共用 feedCard。
    独立覆盖层，顶栏「退出」回到关注流，遵循从哪来回哪去。 */
 const uf={open:false,id:"",name:"",avatar:"",feeds:[],next:"",last:false,
- loading:false,err:"",fromView:2,session:""};
+ loading:false,err:"",fromView:2,session:"",total:0,fbN:0};
 function ufShow(){const p=$("userFeedPage");if(!p)return;clearTimeout(p._closeT);
  p.classList.remove("hidden","closing");p.setAttribute("aria-hidden","false");
  const sc=$("ufScroll");if(sc)sc.scrollTop=0}
-function closeUserFeed(){if(!uf.open)return;uf.open=false;
+function closeUserFeed(){if(!uf.open)return;ufSReset(true);uf.open=false;
  const p=$("userFeedPage");if(!p)return;
  p.classList.add("closing");p._closeT=setTimeout(()=>{p.classList.add("hidden");p.classList.remove("closing");
   p.setAttribute("aria-hidden","true")},240);
  /* 退出回到关注流：底层列表 DOM 不动，只把视图/状态胶囊校回 */
  if(view!==uf.fromView)setView(uf.fromView);else refreshStatus()}
-function resetUserFeed(){const p=$("userFeedPage");if(p){clearTimeout(p._closeT);
+function resetUserFeed(){ufSReset(true);const p=$("userFeedPage");if(p){clearTimeout(p._closeT);
   p.classList.remove("closing");p.classList.add("hidden");p.setAttribute("aria-hidden","true")}
  Object.assign(uf,{open:false,id:"",name:"",avatar:"",feeds:[],next:"",last:false,
-  loading:false,err:"",fromView:2,session:""})}
-function renderUfList(){const el=$("ufList");if(!el)return;el.innerHTML="";
+  loading:false,err:"",fromView:2,session:"",total:0,fbN:0})}
+function renderUfList(){const el=$("ufList");if(!el)return;
  const hero=$("ufHero");if(hero){
   const a=uf.avatar?`<img src="${esa(uf.avatar)}" alt="">`:`<span>${esc((uf.name||"K").slice(0,1).toUpperCase())}</span>`;
   hero.innerHTML=`<div class="av${uf.avatar?" has-img":""}">${a}</div>`+
    `<div class="uf-hero-t"><b>${esc(uf.name||"TA")}</b><small>TA 发布的动态</small></div>`}
+ /* ★ 搜索态提前分流：稳定骨架不能被 innerHTML="" 清掉，条目才不会反复闪跳 */
+ if(UF_S.active){ufRenderSearch(el);return}
+ el.innerHTML="";
  const head=document.createElement("div");head.className="sum"+(uf.feeds.length?"":" calm");
  head.innerHTML=IC("circle")+"<span>"+esc(uf.name||"TA")+" 的作品 · "+uf.feeds.length+" 条</span>";
  const rst=document.createElement("button");rst.className="rst";rst.textContent="刷新";
@@ -6998,22 +7426,40 @@ async function refreshUserFeeds(){if(uf.loading||!uf.id||!rf)return;uf.loading=t
  const el=$("ufList");if(el)el.innerHTML='<div class="pf-loading">加载 TA 的动态…</div>';
  try{await ensure();const sess=newFeedSess();
   const d=await loadFeeds("","FEED_CATEGORY_USER_PUBLISH",uf.id,sess);
-  uf.session=sess;uf.feeds=d.feeds;uf.next=d.last?"":d.next;uf.last=d.last;uf.err="";
+  uf.session=sess;uf.feeds=d.feeds;
+  const seen=new Set();let added=0;
+  d.feeds.forEach(f=>{const k=feedKey(f);if(!k||seen.has(k))return;seen.add(k);added++});
+  uf.fbN=0;
+  const nx=feedNextState(d,uf.feeds,added,0);
+  uf.next=nx.next;uf.last=nx.last;uf.fbN=nx.fbN;uf.err="";
   try{fuSeenLatest(uf.id,d.feeds)}catch(_){}
+  if(UF_S.active){UF_S.hits=[];UF_S.scanned=0;ufSCollect()}
   renderUfList();
  }catch(e){uf.err=friendly(e&&e.message||"");renderUfList()}
  finally{uf.loading=false}}
 async function moreUserFeeds(){if(uf.loading||!uf.next)return;uf.loading=true;
  const b=$("ufMore");if(b){b.disabled=true;b.textContent="加载中…"}
  try{const d=await loadFeeds(uf.next,"FEED_CATEGORY_USER_PUBLISH",uf.id,uf.session),
-  seen=new Set(uf.feeds.map(feedKey));
+  seen=new Set(uf.feeds.map(feedKey)),n0=uf.feeds.length;
   for(const f of d.feeds){const k=feedKey(f);if(k&&!seen.has(k)){seen.add(k);uf.feeds.push(f)}else if(!k)uf.feeds.push(f)}
-  uf.next=d.last?"":d.next;uf.last=d.last;renderUfList();
+  const nx=feedNextState(d,uf.feeds,uf.feeds.length-n0,uf.fbN||0);
+  uf.next=nx.next;uf.last=nx.last;uf.fbN=nx.fbN;
+  /* ★ 同 moreProfileFeeds：搜索态交给 ufSearchScan 增量刷新 */
+  if(!UF_S.active)renderUfList();
  }catch(e){toast("加载更多失败："+friendly(e.message),false)}
  finally{uf.loading=false}}
 function openUserFeed(id,name,avatar){const uidv=String(id||"").trim();if(!uidv||!rf)return;
  uf.fromView=view;uf.id=uidv;uf.name=String(name||"TA");uf.avatar=String(avatar||"");
- uf.feeds=[];uf.next="";uf.last=false;uf.err="";uf.open=true;uf.session=newFeedSess();
+ uf.feeds=[];uf.next="";uf.last=false;uf.err="";uf.open=true;uf.session=newFeedSess();ufSReset(true);
+ uf.total=0;uf.fbN=0;
+ /* ★ 补一份服务端动态总数，供「检索到 >= 此人动态数就停」用。
+    与首屏列表并发、不阻塞渲染，失败就退回「到底 / 硬上限」兜底。 */
+ (async()=>{try{await ensure();
+  const r=await api(U.profile,{userId:uidv});
+  const n=Number(r?.userStat?.momentNum??r?.userInfo?.userStat?.momentNum);
+  if(Number.isFinite(n)&&n>0&&uf.id===uidv&&uf.open)uf.total=n;
+  if(UF_S.active&&UF_S.stopAt==null){try{ufRenderSearch($("ufList"))}catch(_){}}
+ }catch(_){}})();
  $("ufTitle").textContent=uf.name+" 的动态";
  $("ufSub").textContent="用户 #"+cut(uidv,22);
  ufShow();renderUfList();refreshUserFeeds()}
@@ -7023,7 +7469,8 @@ document.addEventListener("click",e=>{
  const b=e.target&&e.target.closest?e.target.closest("[data-cat]"):null;
  if(!b)return;if(e.stopPropagation)e.stopPropagation();
  const raw=String(b.getAttribute("data-cat")||"").toUpperCase();
- const cat=raw==="FOLLOW"?"FOLLOW":(raw==="HOT"?"HOT":"RECOMMEND");
+ /* ★ 未知 / 缺失 data-cat 一律回落到默认「热门」，不再兜底成「推荐」 */
+ const cat=raw==="FOLLOW"?"FOLLOW":(raw==="RECOMMEND"?"RECOMMEND":"HOT");
  discSwitch(cat);setView(1);                 /* setView 内部按新 cat 渲染发现页 */
  paintFollowStrip();refreshStatus();
 });
@@ -7159,7 +7606,7 @@ function showProfilePage(){const p=$("profilePage");if(!p)return;
 function hideProfile(){profile.open=false;const p=$("profilePage");if(!p)return;
  p.classList.add("closing");p._closeT=setTimeout(()=>{p.classList.add("hidden");p.classList.remove("closing");
   p.setAttribute("aria-hidden","true")},240)}
-function resetProfile(){closeUnfollow();closePreview();resetFollows();resetEditPage();const p=$("profilePage");if(p){clearTimeout(p._closeT);p.classList.remove("closing");
+function resetProfile(){pfSReset(true);closeUnfollow();closePreview();resetFollows();resetEditPage();const p=$("profilePage");if(p){clearTimeout(p._closeT);p.classList.remove("closing");
  p.classList.add("hidden");p.setAttribute("aria-hidden","true")}
  profile.open=false;profile.id="";profile.feeds=[];profile.next="";profile.last=false;profile.loaded=false;profile.acc="";profile.err="";
  profile.fromView=0;profile.fromDetail=null;profile.fromFollows=null;profile.fromUserFeed=null;
@@ -7186,7 +7633,7 @@ function pfRestore(s){
  try{paintHero();pfPaintTabs();renderProfileList($("profileList"));
   showProfilePage();const p=$("profilePage");if(p)p.scrollTop=s.top||0}catch(_){}}
 /* 从哪来回哪去：退出主页恢复打开前的视图，并按需恢复它上面原来那层（详情页 / 关注粉丝列表） */
-function closeProfile(){closeUnfollow();closePreview();hideProfile();
+function closeProfile(){pfSReset(true);closeUnfollow();closePreview();hideProfile();
  /* ★ 栈里有上一层主页：不碰底层 view，逐层恢复（A 主页 → 关注列表 → B 的逆序） */
  if(profile.stack&&profile.stack.length){
   const s=profile.stack.pop(),f=profile.fromFollows,
@@ -7227,7 +7674,7 @@ async function openProfile(id,seed){id=String(id||"").trim();if(!id||!rf)return;
   try{profile.stack.push(pfSnapshot())}catch(_){}}
  profile.fromView=prevView;profile.fromDetail=prevDetail;profile.fromFollows=prevFollows;
  profile.fromUserFeed=fromUf;
- profile.open=true;profile.id=id;
+ profile.open=true;profile.id=id;pfSReset(true);
  profile.tab="publish";profile.tabState=blankPfTabs();
  profile.counts.likes=null;profile.counts.favorite=null;
  profile.loading=false;profile.acc="";
@@ -7446,6 +7893,23 @@ document.addEventListener("click",e=>{
 $("pfStat").onclick=e=>{const b=e.target&&e.target.closest?e.target.closest("[data-fl]"):null;
  if(!b||!profile.id)return;openFollows(profile.id,b.getAttribute("data-fl"),profile.stat)};
 $("pfExit").onclick=closeProfile;
+/* 资料页 / TA 动态页内搜索：输入即搜（防抖），回车或点「搜索」立即搜，清除恢复原列表 */
+(function(){
+ const bind=(inpId,goId,clrId,start,reset,ph)=>{
+  const inp=$(inpId),go=$(goId),clr=$(clrId);if(!inp)return;let t=0;
+  const phSync=()=>{try{inp.placeholder=ph()}catch(_){}};phSync();
+  const fire=()=>{clearTimeout(t);start(inp.value)};
+  if(go)go.onclick=fire;
+  if(clr)clr.onclick=()=>reset();
+  inp.addEventListener("input",()=>{if(clr)clr.hidden=!String(inp.value||"");
+   clearTimeout(t);t=setTimeout(()=>start(inp.value),320)});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();fire();
+   try{inp.blur()}catch(_){}}});
+  inp.addEventListener("focus",phSync);
+ };
+ bind("pfSearchInput","pfSearchGo","pfSearchClear",pfSearchStart,()=>pfSReset(),pfSearchPh);
+ bind("ufSearchInput","ufSearchGo","ufSearchClear",ufSearchStart,()=>ufSReset(),ufSearchPh);
+})();
 $("pfRefresh").onclick=()=>{syncFollow(true);
  if(isMeProfile())invalidateProfileCounts(profile.id);
  refreshProfileFeeds(profile.tab);if(isMeProfile())refreshProfileCounts(true)};
@@ -8743,11 +9207,12 @@ function setView(i){i=Number(i)||0;view=Math.max(0,Math.min(2,i));   /* 0 消息
  $("convBody").setAttribute("aria-hidden",view===2?"false":"true");
  $("pageTitle").textContent=view===0?"消息中心":(view===1?"发现":"我的对话");
  $("pageSub").textContent=view===0?"Kimi 互动":
-  (view===1?(disc.cat==="FOLLOW"?"关注流":(disc.cat==="HOT"?"热门动态":"推荐流")):"与 Kimi 的会话");
+  (view===1?(disc.cat==="FOLLOW"?"关注流":(disc.cat==="HOT"?"热门":"推荐流")):"与 Kimi 的会话");
  if(view===1){
-  /* 推荐流 / 关注流都在「发现」里，由顶部头像条的 推荐 / 所有关注 切 disc.cat，
-     两套流各自独立缓存，切过去不互相冲。 */
-  if(!disc.loaded||disc.acc!==discAccKey())refreshFeeds();
+  /* ★ 发现页默认聚焦「热门」：推荐 / 所有关注由顶部头像条切 disc.cat，
+     三套流各自独立缓存；任何残留状态都不会把默认流变成推荐。 */
+  if(disc.cat!=="HOT"&&disc.cat!=="RECOMMEND"&&disc.cat!=="FOLLOW")disc.cat="HOT";
+  if(!disc.loaded||disc.acc!==activeId)refreshFeeds();
   else renderFeeds($("discoverBody"));
   ensureFollowStrip();loadFollowStat();
  }
@@ -9471,7 +9936,11 @@ autoFollowSyncUI();
 /* ================= 自动加载更多（滚到底自动翻页） =================
    把每个列表底部的「加载更多」按钮本身当哨兵：IntersectionObserver 观察到
    它进入视口（提前 80px）就自动触发对应 loadMore，并把按钮临时改成
-   「加载中…」+ 上方插一条加载提示；成功后重绘出新按钮，继续下滑就继续翻。
+   「加载中…」（转圈由按钮自身 ::before 渲染）；成功后重绘出新按钮，继续
+   下滑就继续翻。不再插独立提示条，避免在 flex 容器里挤到按钮左边。
+   ★ 覆盖：消息 / 对话 / 发现 / 个人主页 / TA 动态 / 关注粉丝 / 评论 /
+     话题页 / 搜索结果 / 两个资料页内的动态搜索；隐藏覆盖层不触发。
+   ★ 视觉：加载态 = 按钮内 spinner + 「加载中…」，宽度不跳、布局不动。
    ★ 防死循环：连续两次「没有新增行」就给当前按钮打 data-am-fail 停下自动，
      用户手动点一下（重绘出新按钮）即自动恢复。手动按钮永远保留，不吞功能。 */
 const AM_KEY="kimi_auto_more";
@@ -9485,20 +9954,57 @@ function autoMoreSyncUI(){
  const n=$("autoMoreNote");if(n)n.textContent=autoMoreOn
   ?"已开启 · 滑到底自动显示「加载中…」并加载下一页"
   :"已关闭 · 各列表底部仍可手动点「加载更多」"}
+/* ★★ 覆盖不全的真因：只挂了 6 个列表，个人主页 / 话题页 / 搜索结果
+   这三个「加载更多」按钮没有 data-amore；而且所有 target 都没判断页面是否可见 ——
+   打开全屏覆盖层时，底层发现页的按钮几何上仍与视口相交，会继续静默翻页。
+   现在：① 每个 target 都带「自己的页面正打开/可见」守卫；
+        ② 主视图（消息/对话/发现）再加「上方没有覆盖层」守卫；
+        ③ 补齐 pf / sr / tp，以及资料页内搜索的 pfs / ufs 自动继续查找。 */
+const amVisible=id=>{const e=document.getElementById(id);return !!e&&!e.classList.contains("hidden")};
+function amNoOverlay(){
+ return !document.querySelector(
+  ".profile-page:not(.hidden),.follows-page:not(.hidden),.uf-page:not(.hidden),"+
+  ".sr-page:not(.hidden),.detail-page:not(.hidden),.chat-page:not(.hidden),"+
+  ".pub-page:not(.hidden),.ep-page:not(.hidden),.hp-page:not(.hidden),"+
+  ".cp-page:not(.hidden),.dt-page:not(.hidden)")}
 const AM_TARGETS={
- msg:{can:()=>!MSG.busy&&!MSG.done&&!!MSG.cursor,run:()=>msgLoadMore(),
+ msg:{can:()=>view===0&&amNoOverlay()&&!MSG.busy&&!MSG.done&&!!MSG.cursor,
+  run:()=>msgLoadMore(),
   rows:()=>{try{return msgMerge(MSG.page1).notifications.length}catch(_){return -1}}},
- conv:{can:()=>!CONV.loading&&!CONV.done&&!!CONV.next,run:()=>convMore(),
-  rows:()=>CONV.rows.length},
- feed:{can:()=>!disc.loading&&(disc.cat==="HOT"?!!disc.next&&!disc.last:
-   (!!disc.next||discPoolRest()>0)),run:()=>moreFeeds(),
-  rows:()=>disc.feeds.length},
- uf:{can:()=>!uf.loading&&!!uf.next,run:()=>moreUserFeeds(),
-  rows:()=>uf.feeds.length},
- fl:{can:()=>!follows.loading&&!!follows.next,run:()=>loadFollows(true),
-  rows:()=>follows.rows.length},
- dt:{can:()=>!detail.loading&&!!detail.next&&!detail.last,run:()=>loadDtComments(true),
-  rows:()=>detail.comments.length}};
+ conv:{can:()=>view===2&&amNoOverlay()&&!CONV.loading&&!CONV.done&&!!CONV.next,
+  run:()=>convMore(),rows:()=>CONV.rows.length},
+ feed:{can:()=>view===1&&amNoOverlay()&&!disc.loading&&
+   (disc.cat==="HOT"?!!disc.next&&!disc.last:(!!disc.next||discPoolRest()>0)),
+  run:()=>moreFeeds(),rows:()=>disc.feeds.length},
+ /* 个人资料页（自己 / 他人，四个板块通用） */
+ pf:{can:()=>profile.open&&amVisible("profilePage")&&!PF_S.active&&
+   !profile.loading&&!!profile.next,
+  run:()=>moreProfileFeeds(profile.tab),rows:()=>profile.feeds.length},
+ /* TA 的动态页 */
+ uf:{can:()=>uf.open&&amVisible("userFeedPage")&&!UF_S.active&&
+   !uf.loading&&!!uf.next,
+  run:()=>moreUserFeeds(),rows:()=>uf.feeds.length},
+ fl:{can:()=>follows.open&&amVisible("followsPage")&&!follows.loading&&!!follows.next,
+  run:()=>loadFollows(true),rows:()=>follows.rows.length},
+ dt:{can:()=>detail.open&&amVisible("detailPage")&&!detail.loading&&
+   !!detail.next&&!detail.last,
+  run:()=>loadDtComments(true),rows:()=>detail.comments.length},
+ /* 搜索结果页（非「消息」板块） */
+ sr:{can:()=>SR.open&&amVisible("searchPage")&&!SR.loading&&!!SR.next&&
+   SR.scope!=="msg"&&!!SR.q.trim(),
+  run:()=>srRun(false),rows:()=>SR.rows.length},
+ /* 话题动态页 */
+ tp:{can:()=>topic.open&&amVisible("topicPage")&&!topic.loading&&!!topic.next,
+  run:()=>tpLoad(false),rows:()=>topic.feeds.length},
+ /* ★★ 恢复触底自动续查通道：按钮是稳定骨架里的固定节点、不再重建，
+    rows 用 rounds 计数，空页也不会误触 AM_STALL；到数由 sGuard 关掉。
+    与 pfSearchScan 的自续循环共用 busy 锁，不会重复翻页。 */
+ pfs:{can:()=>profile.open&&amVisible("profilePage")&&PF_S.active&&!PF_S.busy&&
+   !profile.loading&&sGuard(PF_S,pfTotal(),profile.next),
+  run:()=>pfSearchScan(false),rows:()=>PF_S.rounds},
+ ufs:{can:()=>uf.open&&amVisible("userFeedPage")&&UF_S.active&&!UF_S.busy&&
+   !uf.loading&&sGuard(UF_S,ufTotal(),uf.next),
+  run:()=>ufSearchScan(false),rows:()=>UF_S.rounds}};
 const AM_STALL={},AM_LAST={};
 let amIO=null,amScanT=0;const amBusy=new Set();
 function amScan(){
@@ -9526,16 +10032,14 @@ function amFire(btn){
  amBusy.add(key);
  if(amIO)try{amIO.unobserve(btn)}catch(_){}
  const old=btn.textContent;
+ /* ★ 加载态只在按钮上：文字 + ::before 转圈。
+    不往容器里插任何节点，避免 flex 布局里按钮左边多出一坨文字。 */
  btn.disabled=true;btn.textContent="加载中…";btn.setAttribute("data-am-loading","1");
- const tip=document.createElement("div");tip.className="am-loading";
- tip.innerHTML="<i></i><span>加载中…</span>";
- try{btn.parentNode&&btn.parentNode.insertBefore(tip,btn)}catch(_){}
  Promise.resolve().then(()=>t.run()).catch(()=>{}).finally(()=>{
   amBusy.delete(key);
   let after=before;try{after=t.rows()}catch(_){}
   if(after<=before)AM_STALL[key]=(AM_STALL[key]||0)+1;
   else AM_STALL[key]=0;
-  try{tip.remove()}catch(_){}
   if(btn.isConnected){
    btn.disabled=false;btn.textContent=old||"加载更多";
    btn.removeAttribute("data-am-loading")}
@@ -9687,6 +10191,7 @@ if(!l.length){let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
 l=accList();if(l.length){let saved="";try{saved=localStorage.getItem(LAST)||""}catch{}
  /* 记忆切换的用户：优先恢复上次使用的账户，找不到才退回第一个 */
  const c=l.find(x=>x.id===saved)||l[0];activeId=c.id;rf=c.refreshToken||"";at=c.accessToken||"";aexp=Number(c.accessExp)||0;did=c.deviceId||"";sid=c.sessionId||"";$("rfInput").value="";$("rfInput").placeholder="已保存 "+l.length+" 个账户，留空即沿用；粘贴新的可添加";onLogin("已恢复「"+c.name+"」")}else renderAccounts();
+disc.cat="HOT";                 /* ★ 发现页默认聚焦热门，不沿用任何残留流 */
 setView(0)})();
 
 
@@ -9921,6 +10426,7 @@ function srRender(){
   el.appendChild(b)});
  if(SR.next){const w=document.createElement("div");w.className="feed-more-wrap";
   const m=document.createElement("button");m.className="btn-t sr-more";m.textContent="加载更多";
+  m.setAttribute("data-amore","sr");
   m.onclick=()=>srRun(false);w.appendChild(m);el.appendChild(w)}
  else if(SR.rows.length){const p=document.createElement("div");p.className="empty";
   p.style.padding="16px";p.textContent="已经到底啦";el.appendChild(p)}}
@@ -10044,6 +10550,7 @@ function tpRender(){
  topic.feeds.forEach((f,i)=>el.appendChild(feedCard(f,i)));
  if(topic.next){const w=document.createElement("div");w.className="feed-more-wrap";
   const b=document.createElement("button");b.className="btn-t tp-more";b.textContent="加载更多";
+  b.setAttribute("data-amore","tp");
   b.onclick=()=>tpLoad(false);w.appendChild(b);el.appendChild(w)}
  else{const p=document.createElement("div");p.className="empty";p.style.padding="16px";
   p.textContent="已经到底啦";el.appendChild(p)}}
