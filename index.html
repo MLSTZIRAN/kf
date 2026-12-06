@@ -139,6 +139,12 @@ input[readonly]{background:var(--sc2);color:var(--ov);font-family:ui-monospace,M
 .name{font-size:13px;font-weight:700;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--pc);color:var(--on-pc);white-space:nowrap}
 .chip.alt{background:var(--tc);color:var(--on-tc)}
+.ai-badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;white-space:nowrap;letter-spacing:.3px;background:var(--t);color:var(--on-t);flex:none}
+.dt-cname .ai-badge{font-size:9px;padding:1px 6px;border-radius:6px;align-self:center}
+.dt-sub .dt-cname .ai-badge{font-size:8.5px;padding:1px 5px}
+.dt-time{white-space:nowrap}
+.dt-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 2px;font-size:11px;color:var(--ov);font-variant-numeric:tabular-nums}
+.dt-foot:empty{display:none}
 .time{margin-left:auto;font-size:11px;color:var(--ov);white-space:nowrap;font-variant-numeric:tabular-nums}
 .desc{font-size:13.5px;line-height:1.6;word-break:break-word}
 .content{font-size:12px;color:var(--ov);line-height:1.55;margin-top:4px;word-break:break-word}
@@ -1973,7 +1979,7 @@ return{svg}})();</script></head>
     <button class="vs-btn" data-v="2" aria-selected="false"><span data-ic="bubble"></span>对话</button>
   </nav><button class="icon sr-open" id="btnSearch" title="搜索" aria-label="搜索"><span data-ic="search"></span></button></div></div>
   <main class="list" id="momentBody"><div class="empty">登录成功后点右上角刷新<br>加载社区互动消息</div></main>
-  <main class="list hidden" id="discoverBody" aria-hidden="true"><div class="empty">登录后自动加载热门</div></main>
+  <main class="list hidden" id="discoverBody" aria-hidden="true"><div class="empty">登录后自动加载推荐流</div></main>
   <main class="list hidden" id="convBody" aria-hidden="true"><div class="empty">切到「对话」后加载与 Kimi 的对话</div></main>
 </div>
 <aside class="side-rail" id="sideRail" aria-label="快捷操作">
@@ -2340,6 +2346,7 @@ return{svg}})();</script></head>
       <div class="dt-text" id="dtText"></div>
       <div class="dt-tags" id="dtTags"></div>
       <button class="dt-app" id="dtApp" type="button"><span data-ic="external"></span>去kimi app看</button>
+      <div class="dt-foot" id="dtFoot"></div>
       <button class="dt-write" id="dtWrite" type="button">写评论…</button>
       <div class="dt-comments" id="dtComments"></div>
     </div>
@@ -2624,7 +2631,8 @@ function switchAccount(id){const a=accList().find(x=>x.id===id);if(!a)return;
 if(id===activeId&&rf){$("status").textContent="当前已是「"+a.name+"」";return}
 sync();activeId=id;rf=a.refreshToken||"";at=a.accessToken||"";aexp=Number(a.accessExp)||0;did=a.deviceId||"";sid=a.sessionId||"";rpromise=null;resetCounts();discReset();origReset();msgFollowReset();previewReset();resetProfile();closeConvDetail();closeCvOpen();convReset();
  try{mentionReset()}catch(_){}resetUserFeed();resetDetail();FEED_BY.clear();meReset(id);    
-$("acctName").textContent=a.name;$("status").textContent="已切到「"+a.name+"」";save();onLogin("已切到「"+a.name+"」")}
+$("acctName").textContent=a.name;$("status").textContent="已切到「"+a.name+"」";save();onLogin("已切到「"+a.name+"」");
+ try{setView(view)}catch(_){}}
 function delAccount(id){const was=id===activeId;try{localStorage.removeItem(RKEY+"_"+id)}catch{}
 accSave(accList().filter(x=>x.id!==id));if(was){activeId="";doLogout()}else renderAccounts()}
 const load=()=>accGet()||(()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch{return null}})();
@@ -3985,7 +3993,7 @@ const metaHtml=(o.meta||[]).filter(Boolean).map(m=>{const t=String(m);
   ? `<button class="moment-jump" data-mid="${esa(String(o.momentId))}">${IC("external")}${esc(t)}</button>`
   : esc(t)}).join(" · ");
 const descHtml=o.descHtml||esc(o.desc).replace(/\n/g,"<br>");
-el.innerHTML=`${avatarHtml(o.user,puid)}<div class="body"><div class="head"><span class="name${puid?" clickable":""}"${puid?` data-puid="${esa(puid)}"`:""}>${esc(o.name||"Kimi")}</span><span class="chip">${esc(o.tag||"通知")}</span>${o.time?`<span class="time" title="${esa(o.rawTime||"")}">${esc(o.time)}</span>`:""}</div><div class="desc">${descHtml}</div>${o.content?`<div class="content">${esc(o.content)}</div>`:""}${metaHtml?`<div class="meta">${metaHtml}</div>`:""}</div>${o.thumb?msgThumbHtml(o.thumb):""}`;
+el.innerHTML=`${avatarHtml(o.user,puid)}<div class="body"><div class="head"><span class="name${puid?" clickable":""}"${puid?` data-puid="${esa(puid)}"`:""}>${esc(o.name||"Kimi")}</span><span class="chip">${esc(o.tag||"通知")}</span>${o.ai?'<span class="ai-badge">AI生成</span>':""}${o.time?`<span class="time" title="${esa(o.rawTime||"")}">${esc(o.time)}</span>`:""}</div><div class="desc">${descHtml}</div>${o.content?`<div class="content">${esc(o.content)}</div>`:""}${metaHtml?`<div class="meta">${metaHtml}</div>`:""}</div>${o.thumb?msgThumbHtml(o.thumb):""}`;
 el.querySelectorAll(".av img").forEach(img=>img.onerror=()=>img.remove());
 if(o.thumb){
  const tb=el.querySelector(".msg-thumb-box");
@@ -4072,6 +4080,13 @@ function collectImgs(m,f){const out=[],seen=new Set();
  return out}
 function feedInfo(f){const m=f?.moment||{},ic=f?.interestCard||{},c=m.content||{},el=c.externalLink||{};
  const a=m.author?.userBase||m.author||f?.author||{};
+ const au=m.author||f?.author||{};
+ const at=String(au.type||au.authorType||au.userBase?.type||au.userInfo?.type||
+  m.authorType||m.type||"").trim().toUpperCase();
+ const src=String(c.source||c.sourceType||m.source||f?.source||"").trim().toUpperCase();
+ const ai=(at==="AUTHOR_TYPE_BOT"||at==="BOT"||at.includes("AUTHOR_TYPE_BOT")||
+  au.isBot===true||au.bot===true||au.aiGenerated===true||
+  src==="MOMENT_SOURCE_AI"||src==="AI");
  const id=String(m.id||m.momentId||f?.feedId||ic.id||"").trim();
  const name=cleanName(nm(a)||nm(m.author)||nm(f)||"",uid(a))||"Kimi 用户";
  const abio=String(a.bio||m.author?.userBase?.bio||f?.author?.bio||"").trim();
@@ -4110,7 +4125,7 @@ function feedInfo(f){const m=f?.moment||{},ic=f?.interestCard||{},c=m.content||{
   return{id:String(o.id||o.hashtagId||"").trim(),
    name:String(o.name||o.title||o.hashtagName||"").trim()}})
   .filter(x=>x.name).slice(0,8);
- return{id,name,abio,author:a,title,excerpt,imgs:collectImgs(m,f),stat:st,tag,time,rel,tags,
+ return{id,name,abio,author:a,title,excerpt,imgs:collectImgs(m,f),stat:st,tag,time,rel,tags,ai,
   isChat,isHtmlShare,segs,chatTitle,chatAbstract,rawMsg,chatShareId}}
 const PUB_HTML_LOCAL=new Map();
 const RECENT_KEY="kimi_recent_";
@@ -4761,7 +4776,7 @@ function newFeedSess(){let r="";try{const a=new Uint8Array(6);crypto.getRandomVa
  r=Array.from(a,x=>x.toString(16).padStart(2,"0")).join("")}catch(_){}
  return Date.now().toString(36)+r+Math.random().toString(36).slice(2,7)}
 const disc={feeds:[],next:"",last:false,loading:false,loaded:false,acc:"",err:"",
- cat:"HOT",session:newFeedSess(),pool:new Map(),pageSize:FEED_PAGE};
+ cat:"RECOMMEND",session:newFeedSess(),pool:new Map(),pageSize:FEED_PAGE};
 function feedKey(f){return String(f?.feedId||f?.moment?.id||f?.id||"")}
 function randInt(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
  catch(_){return Math.floor(Math.random()*n)}}
@@ -4886,6 +4901,22 @@ function discPoolAdd(arr){for(const f of arr){const k=feedKey(f);if(k&&!disc.poo
  try{fuCollect(arr)}catch(_){}}
 function discPoolRest(){const shown=new Set(disc.feeds.map(feedKey));
  let n=0;for(const k of disc.pool.keys())if(!shown.has(k))n++;return n}
+function feedTs(f){const m=f?.moment||f||{};
+ return stamp(m.publishTime||m.createTime||m.updateTime||f?.publishTime||f?.createTime||f?.updateTime||"")||0}
+function sortFeedsByTime(a){return a.slice().sort((x,y)=>feedTs(y)-feedTs(x))}
+function discMergeSorted(el,from,added){
+ if(!added.length){renderFeeds(el);refreshStatus();return}
+ const before=disc.feeds.slice();
+ disc.feeds=disc.cat==="FOLLOW"?sortFeedsByTime(before.concat(added)):before.concat(added);
+ const appended=disc.feeds.length>from&&before.every((f,i)=>feedKey(f)===feedKey(disc.feeds[i]));
+ if(appended)renderFeeds(el,from);else renderFeeds(el)}
+function fuLatestMap(){
+ const m=new Map();
+ try{for(const f of (disc.feeds||[])){
+  let n;try{n=feedInfo(f)}catch(_){continue}
+  const id=uid(n.author);if(!id)continue;
+  const t=stamp(n.time)||0;if(t>(m.get(id)||0))m.set(id,t)}}catch(_){}
+ return m}
 function feedCat(){return disc.cat==="HOT"?HOT_CAT:(disc.cat==="FOLLOW"?"FEED_CATEGORY_FOLLOW":"FEED_CATEGORY_RECOMMEND")}
 function catLabel(){return disc.cat==="FOLLOW"?"关注流":(disc.cat==="HOT"?"热门":"推荐流")}
 const FOLLOW_STAT={following:null,follower:null,acc:"",loading:false,err:""};
@@ -4979,17 +5010,12 @@ function followStripHtml(){
  const retry=n==null?`<button class="fs-retry" type="button" data-fstat="1">重新获取</button>`:"";
  const errLine=n==null?`<div class="fs-stat-err">人数未取到${FOLLOW_STAT.err?"：「"+esc(cut(FOLLOW_STAT.err,24))+"」":""}：只取服务端 GetUserProfile.userStat，不会拿列表条数冒充</div>`:"";
  fuLoad();
- for(const u of fstrip.rows)if(fuUnread(u.id))FU_FRONT.add(String(u.id));
- const ordered=fstrip.rows.slice().sort((a,b)=>{
-  const fa=(fuUnread(a.id)||FU_FRONT.has(String(a.id)))?1:0,
-        fb=(fuUnread(b.id)||FU_FRONT.has(String(b.id)))?1:0;
-  if(fa!==fb)return fb-fa;
-  if(fa){const ta=Number((FU.get(String(a.id))||{}).ts||0),
-               tb=Number((FU.get(String(b.id))||{}).ts||0);
-   if(ta!==tb)return tb-ta}
-  return 0});
+ const latest=fuLatestMap();
+ const tsOf=id=>{const k=String(id||"");
+  return Math.max(Number((FU.get(k)||{}).ts||0),Number(latest.get(k)||0))};
+ const ordered=fstrip.rows.slice().sort((a,b)=>tsOf(b.id)-tsOf(a.id));
  const unreadN=fstrip.rows.filter(u=>fuUnread(u.id)).length;
- const dotTip=unreadN?` · <b style="color:var(--er)">${unreadN} 人有新动态 · 已置前</b>`:"";
+ const dotTip=unreadN?` · <b style="color:var(--er)">${unreadN} 人有新动态 · 按发布时间排序</b>`:"";
  const head=`<div class="fs-head">我关注的人 · ${label}${retry}${dotTip}</div>${errLine}`;
  const cnt=fstrip.rows.length,short=(n!=null&&cnt<n)||fstrip.truncated;
  const loadLine=short?`<div class="fs-load">头像${fstrip.blocked?"未能全部加载":"加载中"} · 共 <b>${n==null?"?":n}</b> 人，已显示 ${cnt} 个`+
@@ -5011,10 +5037,17 @@ function followStripHtml(){
   `<span class="fs-av fs-av-entry">${IC("users")}</span><span class="fs-name">加载更多</span></button>`:"";
  const empty=!fstrip.rows.length?`<div class="fs-empty">${fstrip.err?"加载失败，点下拉或右上角刷新重试":"还没有关注的人，或资料未返回"}</div>`:"";
  return head+loadLine+`<div class="fs-track">`+hot+rec+all+sep+users+more+`</div>`+empty}
-function paintFollowStrip(){const h=$("fsHost");if(!h)return;
- const html=followStripHtml();if(h._lastHtml===html)return;
+function ensureFsHost(){let h=$("fsHost");if(h)return h;
+ const el=$("discoverBody");if(!el)return null;
+ h=document.createElement("div");h.className="fs-wrap";h.id="fsHost";
+ const sum=el.querySelector(".sum");
+ if(sum&&sum.nextSibling)el.insertBefore(h,sum.nextSibling);
+ else if(sum)el.appendChild(h);else el.insertBefore(h,el.firstChild);
+ return h}
+function paintFollowStrip(){const h=ensureFsHost();if(!h)return;
+ const html=followStripHtml();if(h._lastHtml===html&&h.querySelector(".fs-track"))return;
  h._lastHtml=html;h.innerHTML=html;
- try{if(disc.cat==="HOT")setScroll(h,0,1)}catch(_){}}
+ try{if(disc.cat==="RECOMMEND"||disc.cat==="HOT")setScroll(h,0,1)}catch(_){}}
 function followStripTarget(){
  const t=FOLLOW_STAT.following;
  if(t==null)return;
@@ -5033,7 +5066,7 @@ function followStripSchedule(){
 async function ensureFollowStrip(force){
  if(fstrip.loading){loadFollowStat(force);return}
  const acc0=activeId||"default";
- const same=!force&&fstrip.acc===acc0&&fstrip.rows.length>0;
+ const same=fstrip.acc===acc0&&fstrip.rows.length>0;
  const need=force||!fstrip.loaded||fstrip.truncated||fstrip.acc!==acc0||
   (fstrip.total!=null&&fstrip.count<fstrip.total);
  if(!need){loadFollowStat(false);return}
@@ -5049,13 +5082,14 @@ async function ensureFollowStrip(force){
   const goal=valid?target:Math.min(FSTRIP_MAX,(same?fstrip.count:0)+200);
   fstrip.total=valid?target:null;
   const all=same?fstrip.rows.slice():[];
-  const seen=new Set(all.map(u=>String(u.id||"")));
-  let tok=same?String(fstrip.cursor||""):"";
-  let pageSize=same&&fstrip.pageSize?fstrip.pageSize:FSTRIP_PAGE;
-  let mode=same?String(fstrip.mode||""):"";
-  const modes=["","offset","page","cursor"];
-  let pg=0,stagnant=0,dead=0,stop=false,lastId="";
-  while(!stop&&pg<80&&all.length<goal&&all.length<FSTRIP_MAX&&
+ const baseline=all.length;
+ const seen=new Set(all.map(u=>String(u.id||"")));
+ let tok=same&&!force?String(fstrip.cursor||""):"";
+ let pageSize=same&&fstrip.pageSize?fstrip.pageSize:FSTRIP_PAGE;
+ let mode=same&&!force?String(fstrip.mode||""):"";
+ const modes=["","offset","page","cursor"];
+ let pg=0,stagnant=0,dead=0,stop=false,lastId="",failed=false;
+ while(!stop&&pg<80&&(pg===0||all.length<goal)&&all.length<FSTRIP_MAX&&
    acc0===(activeId||"default")){
    if(dead>=3){stop=true;break}
    const body={userId:me.id,followType:"FOLLOW_TYPE_FOLLOWINGS",pageSize};
@@ -5064,7 +5098,7 @@ async function ensureFollowStrip(force){
    else if(mode==="cursor")body.cursor=tok||lastId;
    else if(tok)body.pageToken=tok;
    let r;
-   try{r=await api(U.follows,body)}catch(_){stagnant++;break}
+   try{r=await api(U.follows,body)}catch(_){failed=true;stagnant++;break}
    pg++;
    const raw=fsRespRows(r),before=all.length;
    for(const x of raw){const u=flNorm(x);
@@ -5085,13 +5119,15 @@ async function ensureFollowStrip(force){
     stop=true;break}
    if(lastId&&lastId!==tok){tok=lastId;continue}
    stop=true}
-  fstrip.rows=all;fstrip.count=all.length;fstrip.pages=pg;
+  fstrip.rows=all.length?all:(baseline?fstrip.rows.slice():[]);
+  fstrip.count=fstrip.rows.length;fstrip.pages=pg;
   fstrip.pageSize=pageSize;
   fstrip.mode=stop?"":mode;
   fstrip.cursor=stop?"":tok;
-  fstrip.truncated=!!(fstrip.total!=null&&all.length<fstrip.total);
-  fstrip.blocked=!!((fstrip.total!=null&&all.length<fstrip.total)&&dead>=1);
-  fstrip.loaded=true;fstrip.acc=activeId;fstrip.err="";
+  fstrip.truncated=!!(failed||(fstrip.total!=null&&fstrip.count<fstrip.total));
+  fstrip.blocked=!!((fstrip.total!=null&&fstrip.count<fstrip.total)&&(dead>=1||failed));
+  fstrip.loaded=true;fstrip.acc=activeId;
+  fstrip.err=failed?"部分分页未取到，已保留已有关注者":"";
   if(!fstrip.truncated){fstrip.fillN=0;clearTimeout(fstrip.fillT)}
   paintFollowStrip();
   try{fuScanAll(false)}catch(_){}
@@ -5116,9 +5152,9 @@ function discSwitch(cat){if(disc.cat===cat)return;
   disc.loaded=false;disc.feeds=[];lastFeed=0}}
 function discReset(){
  DISC_CACHE.clear();
- disc.cat="HOT";
+ disc.cat="RECOMMEND";
  disc.feeds=[];disc.next="";disc.last=false;
- disc.loaded=false;disc.acc=activeId;disc.err="";disc.session=newFeedSess();
+ disc.loaded=false;disc.loading=false;disc.acc=activeId;disc.err="";disc.session=newFeedSess();
  disc.pool=new Map();disc.pageSize=FEED_PAGE;
  lastFeed=null;
  Object.assign(HOT,{acc:"",at:0,loading:false,err:"",userId:"",name:"",bio:"",avatar:""});
@@ -5196,14 +5232,14 @@ async function refreshHot(force){
  const el=$("discoverBody");
  if(!rf){
   HOT.err="登录后才能读取服务端「热门」账号";disc.err=HOT.err;
-  el.innerHTML='<div class="empty">'+esc(HOT.err)+'</div>';
+  const ld0=discLoading(el,HOT.err);ld0.id="";
   if(view>=1)$("status").textContent="热门加载失败，点刷新重试";
   return}
  if(!force&&HOT.userId&&HOT.acc===activeId&&
     Date.now()-HOT.at<HOT_TTL&&disc.loaded&&disc.acc===activeId){
   renderFeeds(el);lastFeed=disc.feeds.length;refreshStatus();return}
  HOT.loading=true;
- el.innerHTML='<div class="empty">正在读取服务端「热门」…</div>';
+ discLoading(el,"正在读取服务端「热门」…");
  try{refreshStatus()}catch(_){}
  try{
   await hotBuild();
@@ -5213,12 +5249,14 @@ async function refreshHot(force){
   try{refreshStatus()}catch(_){}
  }catch(e){
   HOT.err=friendly(e&&e.message||"");disc.err=HOT.err;
-  el.innerHTML="";el.appendChild(errbox(HOT.err));
-  el.insertAdjacentHTML("beforeend",
+  const ldh=discLoading(el,"");ldh.id="";ldh.className="";
+  ldh.appendChild(errbox(HOT.err));
+  ldh.insertAdjacentHTML("beforeend",
    '<div class="empty">点右上角刷新或「刷新」重试</div>');
   if(view>=1)$("status").textContent="热门加载失败，点刷新重试";
  }finally{
   HOT.loading=false;
+  try{paintFollowStrip()}catch(_){}
   try{refreshStatus()}catch(_){}}}
 async function hotMore(){
  if(disc.loading||!disc.next||disc.last)return;
@@ -5244,44 +5282,69 @@ async function hotMore(){
  }catch(e){toast("加载更多失败："+friendly(e&&e.message||""),false);
   const b2=$("feedMore");if(b2){b2.disabled=false;b2.textContent="加载更多"}}
  finally{disc.loading=false}}
+function discLoading(el,text){
+ el.innerHTML="";
+ const head=document.createElement("div");head.className="sum";
+ head.innerHTML=IC("circle")+"<span>"+esc(catLabel()+" · "+disc.feeds.length+" 条动态")+"</span>";
+ const rst=document.createElement("button");rst.className="rst";rst.textContent="刷新";
+ rst.onclick=()=>refreshFeeds();head.appendChild(rst);el.appendChild(head);
+ const hs=document.createElement("div");hs.className="fs-wrap";hs.id="fsHost";el.appendChild(hs);
+ try{paintFollowStrip()}catch(_){}
+ const ld=document.createElement("div");ld.className="empty";ld.id="discLoading";
+ ld.textContent=text||"";el.appendChild(ld);
+ el._feedSig="";return ld}
 async function refreshFeeds(){
  if(disc.cat==="HOT")return refreshHot(true);      
  if(disc.loading||!rf)return;
+ const acc0=activeId||"default";
  disc.loading=true;
- const el=$("discoverBody");el.innerHTML=`<div class="empty">换一批${catLabel()}…</div>`;
+ const el=$("discoverBody");discLoading(el,disc.cat==="FOLLOW"?"加载关注流…":"换一批"+catLabel()+"…");
  try{await ensure();
+  if(acc0!==(activeId||"default"))return;
   if(disc.cat==="FOLLOW")ensureFollowStrip(true);   
   const sess=newFeedSess();
   const size=FEED_PAGE-4+randInt(13),pages=2+randInt(3);
   disc.pageSize=size;
   const lastShown=new Set(disc.feeds.map(feedKey));
   let d=await loadFeeds("","","",sess,size),done=1;
+  if(acc0!==(activeId||"default"))return;
   discPoolAdd(d.feeds);
   let next=d.last?"":d.next;
   while(done<pages&&next){
    const more=await loadFeeds(next,"","",sess,size);
+   if(acc0!==(activeId||"default"))return;
    discPoolAdd(more.feeds);next=more.last?"":more.next;done++;
    if(!more.feeds.length)break}
   disc.session=sess;disc.next=next;disc.last=!next;
   const all=[...disc.pool.values()];
-  const newer=shuffleArr(all.filter(f=>!lastShown.has(feedKey(f))));
-  const older=shuffleArr(all.filter(f=>lastShown.has(feedKey(f))));
-  let pick=newer.concat(older).slice(0,FEED_PAGE);
-  if(!pick.length)pick=shuffleArr(d.feeds);          
-  if(pick.length>1&&disc.feeds.length===pick.length&&
-   pick.every((f,i)=>feedKey(f)===disc.feeds[i]&&feedKey(f))){
-   pick.push(pick.shift())}
-  const changed=pick.length!==disc.feeds.length||
-   pick.some((f,i)=>feedKey(f)!==disc.feeds[i]);
+  let newer=[],pick,changed=false;
+  if(disc.cat==="FOLLOW"){
+   pick=sortFeedsByTime(all).slice(0,FEED_PAGE);
+   if(!pick.length)pick=sortFeedsByTime(d.feeds);
+   changed=pick.length!==disc.feeds.length||pick.some((f,i)=>feedKey(f)!==disc.feeds[i]);
+  }else{
+   newer=shuffleArr(all.filter(f=>!lastShown.has(feedKey(f))));
+   const older=shuffleArr(all.filter(f=>lastShown.has(feedKey(f))));
+   pick=newer.concat(older).slice(0,FEED_PAGE);
+   if(!pick.length)pick=shuffleArr(d.feeds);
+   if(pick.length>1&&disc.feeds.length===pick.length&&
+    pick.every((f,i)=>feedKey(f)===disc.feeds[i]&&feedKey(f))){
+    pick.push(pick.shift())}
+   changed=pick.length!==disc.feeds.length||
+    pick.some((f,i)=>feedKey(f)!==disc.feeds[i]);
+  }
   disc.feeds=pick;
   disc.loaded=true;disc.acc=activeId;disc.err="";renderFeeds(el);
   lastFeed=disc.feeds.length;refreshStatus();
-  if(!changed||newer.length===0&&disc.pool.size<=FEED_PAGE)
+  if(disc.cat!=="FOLLOW"&&(!changed||newer.length===0&&disc.pool.size<=FEED_PAGE))
    toast("推荐池暂时只有这些，已重新洗牌",true,"clock",1800);
- }catch(e){disc.err=friendly(e.message);
-  el.innerHTML=`<div class="errbox">${esc(disc.err)}</div><div class="empty">点右上角刷新或「刷新」重试</div>`;
+ }catch(e){if(acc0!==(activeId||"default"))return;
+  disc.err=friendly(e.message);
+  const ld=discLoading(el,"");ld.id="";ld.className="";
+  ld.innerHTML=`<div class="errbox">${esc(disc.err)}</div><div class="empty">点右上角刷新或「刷新」重试</div>`;
   if(view>=1)$("status").textContent="加载失败"}
- finally{disc.loading=false}}
+ finally{if(acc0===(activeId||"default")){disc.loading=false;
+  try{paintFollowStrip()}catch(_){}}}}
 async function moreFeeds(){
  if(disc.cat==="HOT"){hotMore();return}             
  if(disc.loading)return;
@@ -5289,8 +5352,8 @@ async function moreFeeds(){
  const rest=[...disc.pool.values()].filter(f=>!shown.has(feedKey(f)));
  if(rest.length){
   const from0=disc.feeds.length;
-  disc.feeds=disc.feeds.concat(shuffleArr(rest).slice(0,FEED_PAGE));
-  renderFeeds($("discoverBody"),from0);lastFeed=disc.feeds.length;refreshStatus();return}
+  const add=(disc.cat==="FOLLOW"?sortFeedsByTime(rest):shuffleArr(rest)).slice(0,FEED_PAGE);
+  discMergeSorted($("discoverBody"),from0,add);lastFeed=disc.feeds.length;refreshStatus();return}
  if(!disc.next)return;
  disc.loading=true;
   const from=disc.feeds.length;
@@ -5298,9 +5361,10 @@ async function moreFeeds(){
  try{const d=await loadFeeds(disc.next,"","",disc.session,disc.pageSize);
   discPoolAdd(d.feeds);
   const seen=new Set(disc.feeds.map(feedKey));
-  const add=shuffleArr(d.feeds.filter(f=>!seen.has(feedKey(f))));
-  for(const f of add){const k=feedKey(f);if(!k||seen.has(k))continue;seen.add(k);disc.feeds.push(f)}
-  disc.next=d.last?"":d.next;disc.last=!!d.last;renderFeeds($("discoverBody"),from);
+  const raw=d.feeds.filter(f=>{const k=feedKey(f);return k&&!seen.has(k)});
+  const add=disc.cat==="FOLLOW"?sortFeedsByTime(raw):shuffleArr(raw);
+  disc.next=d.last?"":d.next;disc.last=!!d.last;
+  discMergeSorted($("discoverBody"),from,add);
   lastFeed=disc.feeds.length;refreshStatus();
  }catch(e){toast("加载更多失败："+friendly(e.message),false);
   const b2=$("feedMore");if(b2){b2.disabled=false;b2.textContent="加载更多"}}
@@ -5330,7 +5394,7 @@ function feedCard(f,i){const n=feedInfo(f);
  const statHtml=arr.length?`<div class="feed-stats">${arr.join("")}</div>`:"";
  const pv=previewInfo(f),pvHtml=n.isChat?chatEntryHtml(n):previewHtml(pv);
  const htmlChatHtml=(!n.isChat&&n.isHtmlShare)?chatEntryHtml(n):"";
- const c=card({user:n.author,name:n.name,tag:n.tag,time:rel(n.time),rawTime:cut(n.time,40),
+ const c=card({user:n.author,name:n.name,tag:n.tag,ai:n.ai,time:rel(n.time),rawTime:cut(n.time,40),
   descHtml:titleHtml+tagsHtml+bioHtml+imgHtml+statHtml+pvHtml+htmlChatHtml,
   meta:[n.id&&"动态 #"+cut(n.id,24)],
   momentId:n.id||undefined,commentVote:false,replyable:false,favable:true,
@@ -5406,7 +5470,8 @@ function renderFeeds(el,from){
   return}
  try{pruneCardPaints()}catch(_){}
  const sig=disc.feeds.map(feedKey).join("|");
- if(el._feedSig===sig&&el.querySelectorAll("[data-dmid]").length===disc.feeds.length){
+ if(el._feedSig===sig&&el.querySelectorAll("[data-dmid]").length===disc.feeds.length&&
+  el.querySelector(".sum")&&el.querySelector("#fsHost")){
   try{applyTruth({moments:disc.feeds.map(f=>({...(f?.moment||{}),id:feedInfo(f).id}))})}catch(_){}
   const sm0=el.querySelector(".sum span");
   if(sm0)sm0.textContent=catLabel()+" · "+disc.feeds.length+" 条动态";
@@ -6207,7 +6272,7 @@ document.addEventListener("click",e=>{
  const b=e.target&&e.target.closest?e.target.closest("[data-cat]"):null;
  if(!b)return;if(e.stopPropagation)e.stopPropagation();
  const raw=String(b.getAttribute("data-cat")||"").toUpperCase();
- const cat=raw==="FOLLOW"?"FOLLOW":(raw==="RECOMMEND"?"RECOMMEND":"HOT");
+ const cat=raw==="FOLLOW"?"FOLLOW":(raw==="HOT"?"HOT":"RECOMMEND");
  discSwitch(cat);setView(1);                  
  paintFollowStrip();refreshStatus();
 });
@@ -6662,6 +6727,9 @@ function renderDtHead(f,n){const m=$("dtMedia");if(!m)return;
  m.innerHTML=h;
  if(merged.length)bindGallery(m,".dt-pic");
  if(!n.isChat&&pv.has)bindPreview(m,f);       
+ const ft=$("dtFoot");
+ if(ft)ft.innerHTML=(n.ai?'<span class="ai-badge">AI生成</span>':"")+
+  (n.time?`<span class="dt-time" title="${esa(cut(n.time,40))}">${esc(stamp(n.time)?absFull(n.time):cut(n.time,40))}</span>`:"");
  const ti=$("dtTitle");if(ti)ti.textContent=n.title||"";
  const tx=$("dtText");if(tx)tx.innerHTML=rich(n.excerpt,pickLinks(f?.moment||f),pickMentions(f?.moment||f),n.id).replace(/\n/g,"<br>");
  const tg=$("dtTags");
@@ -6804,6 +6872,14 @@ function replyTargetInfo(c,rootCid,selfId){
   if(n)return{name:n,id:uid(a)||r.id}}
  return{name:"层主",id:""}}
 function replyTargetName(c,rootCid,selfId){return replyTargetInfo(c,rootCid,selfId).name}
+function cmtIsAI(c){
+ const a=c?.author||c?.user||{};
+ const ty=String(c?.type||c?.commentType||c?.comment_type||a.type||a.authorType||
+  a.userBase?.type||a.userInfo?.type||"").trim().toUpperCase();
+ const bot=ty==="COMMENT_TYPE_BOT"||ty==="AUTHOR_TYPE_BOT"||ty==="BOT"||
+  ty.includes("COMMENT_TYPE_BOT")||ty.includes("AUTHOR_TYPE_BOT");
+ return bot||c?.aiGenerated===true||c?.isAI===true||c?.ai===true||
+  a.aiGenerated===true||a.isBot===true||a.bot===true}
 function cmtHtml(c,isSub,rootCid){
  const a=c?.author||c?.user||{},id=uid(a);
  const name=cleanName(nm(a)||"",id)||fallbackName(id);
@@ -6812,6 +6888,7 @@ function cmtHtml(c,isSub,rootCid){
  const avHtml=avatarHtml(a,id),rto=isSub?replyTargetInfo(c,rootCid,id):null;
  const nameHtml=
   `<div class="dt-cname"><span class="dt-nm${id?" clickable":""}"${id?` data-puid="${esa(id)}"`:""}>${esc(name)}</span>`+
+  (cmtIsAI(c)?'<span class="ai-badge">AI生成</span>':"")+
   (rto?`<span class="dt-rto">回复 <b${rto.id?` class="clickable" data-puid="${esa(rto.id)}"`:""}>${esc("@"+rto.name)}</b></span>`:"")+`</div>`;
  const body=`<div class="dt-cbody">${nameHtml}<div class="dt-ctext">${rich(txt,links,pickMentions(c)).replace(/\n/g,"<br>")}</div>`+
   `<div class="dt-cmeta"><span class="dt-ctime">${esc(t)}</span>`+
@@ -7660,7 +7737,7 @@ function setView(i){i=Number(i)||0;view=Math.max(0,Math.min(2,i));
  $("pageSub").textContent=view===0?"Kimi 互动":
   (view===1?(disc.cat==="FOLLOW"?"关注流":(disc.cat==="HOT"?"热门":"推荐流")):"与 Kimi 的会话");
  if(view===1){
-  if(disc.cat!=="HOT"&&disc.cat!=="RECOMMEND"&&disc.cat!=="FOLLOW")disc.cat="HOT";
+  if(disc.cat!=="HOT"&&disc.cat!=="RECOMMEND"&&disc.cat!=="FOLLOW")disc.cat="RECOMMEND";
   if(!disc.loaded||disc.acc!==activeId)refreshFeeds();
   else renderFeeds($("discoverBody"));
   ensureFollowStrip();loadFollowStat();
@@ -8480,7 +8557,7 @@ let l=accList();
 if(!l.length){let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}if(old?.refreshToken){rf=old.refreshToken;at=old.accessToken||"";aexp=Number(old.accessExp)||0;did=old.deviceId||"";sid=old.sessionId||"";putAccount(rf,"默认账户")}}
 l=accList();if(l.length){let saved="";try{saved=localStorage.getItem(LAST)||""}catch{}
  const c=l.find(x=>x.id===saved)||l[0];activeId=c.id;rf=c.refreshToken||"";at=c.accessToken||"";aexp=Number(c.accessExp)||0;did=c.deviceId||"";sid=c.sessionId||"";$("rfInput").value="";$("rfInput").placeholder="已保存 "+l.length+" 个账户，留空即沿用；粘贴新的可添加";onLogin("已恢复「"+c.name+"」")}else renderAccounts();
-disc.cat="HOT";                  
+disc.cat="RECOMMEND";                  
 setView(0)})();
 function isMineComment(c){const a=String(uid(c?.author||c?.user)||"").trim();
  return !!(a&&me.id&&a===String(me.id))}
@@ -8855,8 +8932,19 @@ document.addEventListener("keydown",e=>{
 const PUB={open:false,busy:false,items:[],mentions:[],links:[],linkPrev:"",linkCursor:0,seq:0,
  htmlMode:false,linkSel:null};
 const PUB_MAX=9;
+function pubClearDraft(){
+ const set=(id,v)=>{const e=$(id);if(e)e.value=v};
+ set("pubTitle","");set("pubText","");set("pubHtmlCode","");
+ const c=$("pubCount");if(c)c.textContent="0 / 2000";
+ const hc=$("pubHtmlCount");if(hc)hc.textContent="0 字节";
+ const pv=$("pubPreview");if(pv){pv.innerHTML="";pv.hidden=true}
+ const ll=$("pubLinkList");if(ll)ll.innerHTML="";
+ const fr=$("pubHtmlFrame");if(fr)fr.removeAttribute("srcdoc");
+ const ph=$("pubHtmlPreview");if(ph)ph.classList.add("hidden");
+ line($("pubSt"),"","")}
 function pubReset(){PUB.open=false;PUB.busy=false;PUB.items=[];PUB.mentions=[];
  PUB.links=[];PUB.linkPrev="";PUB.linkCursor=0;PUB.htmlMode=false;PUB.linkSel=null;
+ pubClearDraft();pubRenderImgs();
  pubApplyMode();pubHtmlPreview();plRender();plPreview();PUB.seq++;
  const p=$("pubPage");if(p){clearTimeout(p._closeT);p.classList.remove("closing");
   p.classList.add("hidden");p.setAttribute("aria-hidden","true")}}
@@ -9025,9 +9113,11 @@ function pubAddFiles(files){
   return /\.(png|jpe?g|gif|webp|bmp|heic|heif|avif)$/i.test(String(f.name||""))});
  if(!arr.length)return;
  if(PUB.busy){toast("正在发布，请稍候",false,"clock");return}
- if(PUB.htmlMode){pubSetMode("text");toast("已切回图文动态以添加图片",true,"check",1600)}
+ if(PUB.htmlMode){pubSetMode("text");
+  toast("已切到图文动态并添加图片；HTML 代码已保留，切回去可继续",true,"check",2600)}
  const room=PUB_MAX-PUB.items.length;
  if(room<=0){line($("pubSt"),"最多 "+PUB_MAX+" 张图片","err","alert");return}
+ if(arr.length>room)toast("最多 "+PUB_MAX+" 张，已忽略多出的 "+(arr.length-room)+" 张",false,"alert",2600);
  const my=PUB.seq;
  arr.slice(0,room).forEach((f,idx)=>{
   const mt=String(f.type||"").match(/^image\/([\w.+-]+)/i);
@@ -9097,7 +9187,9 @@ async function pubSubmit(){
    htmlInfo=await pubUploadHtml(htmlCode)}
   if(my!==PUB.seq)return;
   const ups=[];
-  for(let i=0;i<PUB.items.length;i++){
+  if(PUB.items.length&&PUB.htmlMode)
+   line($("pubSt"),"HTML 动态不附带图片，"+PUB.items.length+" 张图片已保留为图文草稿","","clock");
+  if(!PUB.htmlMode)for(let i=0;i<PUB.items.length;i++){
    if(my!==PUB.seq)return;
    line($("pubSt"),"正在上传图片 "+(i+1)+" / "+PUB.items.length+"…","","clock");
    ups.push(await pubUploadOne(PUB.items[i],i,PUB.items.length))}
@@ -9133,20 +9225,34 @@ async function pubSubmit(){
   const mid=String(r?.moment?.id||r?.moment?.momentId||r?.momentId||"").trim();
   if(mid&&htmlInfo)PUB_HTML_LOCAL.set(mid,htmlInfo);    
   if(mid&&usedL.length)try{lspanPut(mid,text,usedL)}catch(_){}
-  $("pubTitle").value="";$("pubText").value="";$("pubCount").textContent="0 / 2000";
-  const hc=$("pubHtmlCode");if(hc)hc.value="";
-  PUB.items=[];PUB.mentions=[];PUB.links=[];PUB.linkPrev="";PUB.linkCursor=0;PUB.linkSel=null;
+  const keepImgs=PUB.htmlMode&&PUB.items.length>0;
+  pubClearDraft();
+  if(!keepImgs)PUB.items=[];
+  PUB.mentions=[];PUB.links=[];PUB.linkPrev="";PUB.linkCursor=0;PUB.linkSel=null;
   PUB.htmlMode=false;pubApplyMode();
   pubRenderImgs();plRender();plPreview();plHide();plClearInputs();plHints();
-  line($("pubSt"),"","");
   PUB.busy=false;pubSyncSubmit();closePub();
-  toast("动态已发布",true,"check",2200);
+  toast(keepImgs?"HTML 动态已发布；未附带的图片已保留为图文草稿":"动态已发布",true,"check",2600);
   try{if(view>=1)refreshFeeds()}catch(_){}
  }catch(e){
   if(my!==PUB.seq)return;
   PUB.busy=false;pubSyncSubmit();
   line($("pubSt"),"发布失败："+friendly(e&&e.message||"")+"（内容已保留，可重试）","err","alert")}
  finally{if(my===PUB.seq){PUB.busy=false;pubSyncSubmit()}}}
+function pubPastePlain(cd){
+ let s="";
+ try{for(const it of Array.from(cd.items||[])){
+  if(it&&it.kind==="string"&&/^text\/plain/i.test(String(it.type||""))){
+   s=String(cd.getData&&cd.getData("text/plain")||"");break}}}catch(_){}
+ if(!s)try{s=String(cd.getData&&cd.getData("text")||"")}catch(_){}
+ return s}
+function pubInsertPlain(s){
+ if(!s)return;
+ const ta=$("pubText");if(!ta)return;
+ const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;
+ ta.value=ta.value.slice(0,a)+s+ta.value.slice(b);
+ try{ta.setSelectionRange(a+s.length,a+s.length)}catch(_){}
+ ta.dispatchEvent(new Event("input",{bubbles:true}))}
 function pubPasteImages(e){
  const cd=e&&e.clipboardData;if(!cd)return;
  let files=[];
@@ -9155,12 +9261,17 @@ function pubPasteImages(e){
    const f=it.getAsFile&&it.getAsFile();if(f)files.push(f)}}}catch(_){}
  if(!files.length){try{for(const f of Array.from(cd.files||[])){
   if(f&&/^image\//i.test(String(f.type||"")))files.push(f)}}catch(_){}}
- if(!files.length)return;                  
+ if(!files.length)return;
+ const canAdd=!PUB.busy&&PUB.items.length<PUB_MAX;
+ if(!canAdd){toast(PUB.busy?"正在发布，请稍候":"图片已达 9 张上限，文字仍可正常粘贴",false,"alert",2200);
+  return}
  e.preventDefault();
+ const plain=pubPastePlain(cd);
  const n0=PUB.items.length;
  pubAddFiles(files);
+ if(plain)pubInsertPlain(plain);
  const added=PUB.items.length-n0;
- if(added>0)toast("已粘贴 "+added+" 张图片",true,"check",1800);
+ if(added>0)toast("已粘贴 "+added+" 张图片"+(plain?"和文字":""),true,"check",1800);
  else toast("图片已达 9 张上限",false,"alert")}
 function pubDragHas(e){
  try{return Array.from(e?.dataTransfer?.types||[]).includes("Files")}catch(_){return false}}
